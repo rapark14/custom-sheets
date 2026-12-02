@@ -1,0 +1,1776 @@
+/* =====================================================================
+   Custom Sheets
+   Layout + skin for the Custom Sheets character and NPC sheets.
+   Selectors start with `.sd-classic:not(#sd-x)` so they outrank dnd5e's
+   own sheet rules without !important. Colours, fonts and sizes come from
+   the --sd-* variables written by scripts/theme.js.
+   ===================================================================== */
+
+/* ---------- 1. Map the theme onto dnd5e's own variables ---------- */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) {
+  --sd-gap: calc(10px * var(--sd-space));
+  --sd-pad: calc(14px * var(--sd-space));
+  --sd-radius: 5px;
+  --sd-faint: color-mix(in oklab, var(--sd-text) 9%, transparent);
+  --sd-faintest: color-mix(in oklab, var(--sd-text) 4.5%, transparent);
+  --sd-accent-soft: color-mix(in oklab, var(--sd-accent) 16%, transparent);
+  --sd-line: color-mix(in oklab, var(--sd-border) 80%, transparent);
+
+  --color-text-primary: var(--sd-text);
+  --color-text-emphatic: var(--sd-text);
+  --color-text-title: var(--sd-text);
+  --color-text-secondary: var(--sd-muted);
+  --color-text-tertiary: var(--sd-muted);
+  --color-text-dark-primary: var(--sd-text);
+  --color-text-dark-5: var(--sd-muted);
+  --color-text-light-6: var(--sd-muted);
+  --color-text-hyperlink: var(--sd-accent);
+  --dnd5e-heading-3-color: var(--sd-text);
+  --dnd5e-attribute-color: var(--sd-text);
+  --dnd5e-ability-color: var(--sd-muted);
+  --dnd5e-ability-mod-color: var(--sd-text);
+  --fieldset-legend-color: var(--sd-accent);
+  --dnd5e-color-gold: var(--sd-accent);
+  --dnd5e-application-background: var(--sd-texture), var(--sd-bg);
+  --dnd5e-background-card: var(--sd-card);
+  --dnd5e-background-parchment: var(--sd-card);
+  --dnd5e-background-5: var(--sd-faintest);
+  --dnd5e-background-10: var(--sd-faint);
+  --dnd5e-background-alt-1: var(--sd-header);
+  --dnd5e-background-alt-2: var(--sd-card);
+  --dnd5e-gold-icon-background: var(--sd-header);
+  --dnd5e-block-background: var(--sd-card);
+  --dnd5e-block-border-color: var(--sd-border);
+  --dnd5e-character-background-content: none;
+  --dnd5e-character-background-image: none;
+  --dnd5e-character-header-image: none;
+  --dnd5e-character-body-image: none;
+  --item-summary-background: var(--sd-faintest);
+  --separated-list-item-background-color: var(--sd-card);
+  --separated-list-item-border-color: var(--sd-border);
+  --filigree-background-color: transparent;
+  --filigree-border-color: transparent;
+  --pill-background-color: var(--sd-card);
+  --pill-border: 1px solid var(--sd-border);
+  --pill-colored-border: 1px solid var(--sd-border);
+  --pill-transparent-color: var(--sd-text);
+  --meter-background: color-mix(in oklab, var(--sd-text) 16%, var(--sd-bg));
+  --npc-header-input-background: var(--sd-input);
+  --context-entry-hover-background: var(--sd-faint);
+  --dnd5e-border-gold: 1px solid var(--sd-border);
+  --dnd5e-border-dotted: 1px dotted var(--sd-border);
+  --dnd5e-border-dashed: 1px dashed var(--sd-border);
+  --dnd5e-border-dashed-faint: 1px dashed var(--sd-faint);
+  --dnd5e-border-dark: 1px solid var(--sd-border);
+  --dnd5e-border-heading-3: 1px solid var(--sd-border);
+  --dnd5e-border-separator-faint: 1px solid var(--sd-faint);
+  --dnd5e-border-separator-heavy: 1px solid var(--sd-border);
+  --dnd5e-inventory-border: 1px solid var(--sd-border);
+  --dnd5e-slot-border: 1px solid var(--sd-border);
+  --activity-row-border: 1px dotted var(--sd-faint);
+  --color-fieldset-border: var(--sd-border);
+  --item-control-color: var(--sd-muted);
+  --item-control-active-color: var(--sd-accent);
+  --item-control-header-color: var(--sd-text);
+  --filter-control-color: var(--sd-muted);
+  --filter-control-active-color: var(--sd-accent);
+  --control-button-text-color: var(--sd-accent);
+  --slide-toggle-track-color-checked: var(--sd-accent);
+  --dnd5e-color-hd-1: var(--sd-card);
+  --dnd5e-color-hd-2: var(--sd-card);
+  --dnd5e-color-hp-1: var(--sd-hp);
+  --dnd5e-color-hp-2: var(--sd-hp);
+  --dnd5e-color-hp-3: var(--sd-hp);
+  --dnd5e-color-scrollbar: var(--sd-accent);
+
+  font-family: var(--sd-font-body);
+  color: var(--sd-text);
+  background: var(--sd-texture), var(--sd-bg);
+  scrollbar-color: color-mix(in oklab, var(--sd-accent) 70%, transparent) transparent;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) * { scrollbar-color: inherit; }
+
+/* Window title bar */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) > .window-header {
+  background: var(--sd-header);
+  color: var(--sd-text);
+  border-bottom: 1px solid var(--sd-line);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) > .window-header :is(.header-control, .header-elements) { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) > .window-header .header-control:hover { color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) > .window-header .sd-paper-doll { font-size: 15px; }
+
+/* Inputs */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) :is(input:not([type=checkbox], [type=radio], [type=range], .uninput), select, textarea) {
+  background: var(--sd-input);
+  color: var(--sd-text);
+  border-color: var(--sd-border);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) input.uninput:is(:hover, :focus) { background: var(--sd-faint); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) :focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 1px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .rollable:hover { color: var(--sd-accent); text-shadow: none; }
+
+/* ---------- 2. Frame: hide dnd5e's original arrangement, show ours ---------- */
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x) > .window-header { margin: 0; }
+/* dnd5e's NPC banner image is drawn as an overlay on the sheet; it covered the Classic header and tab bar and
+   swallowed every click there. The Classic header has its own band, so drop the banner. */
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x)::before { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x)::after { pointer-events: none; }
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x) > .window-content {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: none;
+  font-size: calc(13px * var(--sd-scale));
+}
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x) > .window-content::before { display: none; }
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x) > .window-content > .sd-source,
+.dnd5e2.sheet.actor.sd-sheet.sd-classic:not(#sd-x) > .window-content > nav.tabs { display: none; }
+.dnd5e2.sheet.actor.sd-sheet.sd-off:not(#sd-x) > .window-content > .sd-root { display: none; }
+
+.sd-classic:not(#sd-x) .sd-root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Wrappers recreated around moved pieces: keep their class names for dnd5e's CSS, drop dnd5e's positioning. */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-root .sd-wrap {
+  position: static;
+  display: block;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  translate: none;
+  transform: none;
+  flex: none;
+  overflow: visible;
+  grid-template: none;
+  pointer-events: auto;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-root .sd-wrap::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-root .sd-wrap::after { display: none; }
+
+/* ---------- 3. Header ---------- */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sd-portrait) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "portrait identity vitals"
+    "abilities abilities abilities";
+  align-items: center;
+  gap: calc(12px * var(--sd-space)) var(--sd-pad);
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--sd-pad) var(--sd-pad) calc(10px * var(--sd-space));
+  background: var(--sd-header);
+  border: none;
+  border-bottom: 1px solid var(--sd-line);
+  border-radius: 0;
+  flex: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header::after { display: none; }
+.sd-classic:not(#sd-x) .sd-slot.is-empty { display: none; }
+
+/* Portrait */
+.sd-classic:not(#sd-x) .sd-header .sd-portrait { grid-area: portrait; align-self: start; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .portrait {
+  position: relative;
+  width: var(--sd-portrait);
+  height: var(--sd-portrait);
+  margin: 0;
+  padding: 0;
+  inset: auto;
+  border: 2px solid var(--sd-border);
+  border-radius: var(--sd-portrait-radius);
+  /* A tinted frame, so white default icons (the mystery man) still show on light themes. */
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sd-muted) 55%, var(--sd-header)), color-mix(in srgb, var(--sd-text) 70%, var(--sd-header)));
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .18);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .portrait::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .portrait::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .portrait > :is(img, video) {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border: none;
+  border-radius: 0;
+  mask: none;
+  clip-path: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .portrait .slide-toggle {
+  position: absolute;
+  inset: auto 3px 3px auto;
+  z-index: 1;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / .55);
+  color: #fff;
+  font-size: 10px;
+}
+/* NPC initiative badge sits on the portrait corner */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .initiative-wrapper {
+  position: absolute;
+  inset: auto auto 3px 3px;
+  translate: none;
+  transform: none;
+  margin: 0;
+  z-index: 1;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .initiative-wrapper .initiative {
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  background: var(--sd-accent);
+  color: var(--sd-accent-text);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-portrait .initiative-wrapper .initiative-score { display: none; }
+
+/* Identity: name, subtitle, inspiration + rests */
+.sd-classic:not(#sd-x) .sd-identity { grid-area: identity; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sd-classic:not(#sd-x) .sd-meta-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-meta-row .sd-subtitle { min-width: 0; }
+.sd-classic:not(#sd-x) .sd-actions { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .document-name {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--sd-font-title);
+  font-size: calc(34px * var(--sd-title-scale));
+  font-weight: normal;
+  line-height: 1;
+  color: var(--sd-text);
+  text-shadow: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: none;
+  background: none;
+  height: auto;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .document-name:is(input) { border-bottom: 1px dashed var(--sd-line); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.class, .labels) {
+  margin: 0;
+  padding: 0;
+  color: var(--sd-muted);
+  font-family: var(--sd-font-body);
+  font-size: calc(13px * var(--sd-scale));
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .labels { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0; padding: 0; list-style: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .labels li + li::before { content: "·"; margin-right: 6px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .proficiency {
+  display: flex; gap: 4px; align-items: baseline; margin: 0;
+  color: var(--sd-muted); font-family: var(--sd-font-body); font-size: calc(13px * var(--sd-scale)); font-weight: 600; white-space: nowrap;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .proficiency strong { color: var(--sd-text); font-weight: 700; }
+
+/* Inspiration and rest buttons: one family of round icon buttons */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.inspiration, .sheet-header-buttons > button) {
+  position: static;
+  inset: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  translate: none;
+  transform: none;
+  filter: none;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-border);
+  border-radius: 50%;
+  color: var(--sd-muted);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sheet-header-buttons > button::after,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sheet-header-buttons > button::before { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.level-badge, .cr-badge, .ac-badge, .ability-score) { filter: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.inspiration, .sheet-header-buttons > button):hover { border-color: var(--sd-accent); color: var(--sd-accent); box-shadow: none; filter: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sheet-header-buttons { position: static; display: flex; gap: 6px; margin: 0; padding: 0; inset: auto; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration::before {
+  content: "\f005";
+  font-family: "Font Awesome 7 Pro", "Font Awesome 6 Pro", "Font Awesome 5 Pro";
+  font-weight: 400;
+  font-size: 12px;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration[aria-pressed="true"] { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration[aria-pressed="true"]::before { font-weight: 900; }
+.sd-classic:not(#sd-x) .sd-actions .sd-slot { display: contents; }
+.sd-classic:not(#sd-x) .sd-actions .sd-proficiency { margin-left: 6px; }
+
+/* Stat cells: level/CR, AC, HP and the six abilities share one shape */
+.sd-classic:not(#sd-x) .sd-vitals { grid-area: vitals; display: flex; align-items: stretch; gap: 8px; }
+.sd-classic:not(#sd-x) :is(.sd-stat, .sd-header .ability-score) {
+  --sd-cell-h: calc(58px * var(--sd-space));
+}
+.sd-classic:not(#sd-x) .sd-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 64px;
+  height: var(--sd-cell-h);
+  padding: 7px 10px 6px;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-line);
+  border-radius: 6px;
+}
+.sd-classic:not(#sd-x) .sd-stat.is-empty { display: none; }
+.sd-classic:not(#sd-x) :is(.sd-stat-level, .sd-stat-ac) { width: calc(86px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-stat-hp { width: calc(230px * var(--sd-space)); padding-bottom: calc(7px * var(--sd-space)); }
+.sd-classic:not(#sd-x) :is(.sd-stat-label, .sd-header .ability-score .label) {
+  display: block;
+  margin: 0;
+  color: var(--sd-muted);
+  font-family: var(--sd-font-body);
+  font-size: calc(11px * var(--sd-scale));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .01em;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* The big number in every cell */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.level-badge, .cr-badge, .ac-badge, .ability-score .mod) {
+  position: static;
+  inset: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  clip-path: none;
+  box-shadow: none;
+  translate: none;
+  transform: none;
+  color: var(--sd-text);
+  font-family: var(--sd-font-title);
+  font-size: calc(30px * var(--sd-title-scale));
+  font-weight: normal;
+  line-height: .9;
+  text-align: left;
+  text-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.level-badge, .cr-badge, .ac-badge)::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.level-badge, .cr-badge, .ac-badge)::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.cr-badge, .ac-badge) > :is(div, span, button, input) {
+  text-shadow: none;
+  position: static; display: inline; padding: 0; margin: 0; color: inherit; font: inherit; background: none; border: none; width: auto; height: auto;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ac-badge input { width: 3ch; }
+
+/* Hit points: label and temp fields on top, the bar below */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp { width: 100%; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp :is(.meter-group, .vitals > .right) { position: static; margin: 0; padding: 0; width: 100%; display: block; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter-group > .label { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points {
+  position: static;
+  display: block;
+  width: 100%;
+  height: calc(22px * var(--sd-space));
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, #000 62%, var(--sd-header));
+  box-shadow: none;
+  cursor: pointer;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress::before {
+  content: "";
+  box-shadow: none;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bar-percentage);
+  background: var(--sd-hp);
+  border-radius: 0;
+  border: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress > .label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  margin: 0;
+  color: #fff;
+  font-family: var(--sd-font-body);
+  font-size: calc(13px * var(--sd-scale));
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+  line-height: 1;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress > .label :is(.value, .separator, .max) { color: inherit; font: inherit; opacity: 1; text-shadow: inherit; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress > .label .separator { opacity: .7; font-weight: 400; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress > .label .max { opacity: .85; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.hit-points > .progress > input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0 6px; border: none; border-radius: 4px;
+  text-align: center; font-weight: 700; background: var(--sd-input); color: var(--sd-text);
+}
+/* Temp HP (and NPC temp max) sit in the top-right corner of the cell */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp :is(.meter.hit-points > .tmp, .meter.split) {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.split > div { display: block; position: static; width: auto; height: auto; border: none; background: none; padding: 0; margin: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.split::before, .dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp .meter.split::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp :is(.tmp, .meter.split) input {
+  width: 46px;
+  height: 16px;
+  margin: 0;
+  padding: 0 5px;
+  border: 1px solid var(--sd-line);
+  border-radius: 4px;
+  background: var(--sd-input);
+  color: var(--sd-text);
+  font-family: var(--sd-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-hp :is(.tmp, .meter.split) input::placeholder { color: var(--sd-muted); opacity: .8; font-weight: 600; text-transform: none; }
+
+/* Ability scores: six cells across the full width */
+.sd-classic:not(#sd-x) .sd-header .sd-abilities { min-width: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-scores {
+  position: static;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  pointer-events: auto;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+  container-type: normal;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-scores::before, .dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-scores::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-scores .rows { display: block; padding: 0; margin: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-scores .rows > .top:not(:has(*)) { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.ability-scores .rows > div, .ability-scores.card) {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "label save" "mod score";
+  align-items: end;
+  column-gap: 6px;
+  width: auto;
+  height: var(--sd-cell-h);
+  margin: 0;
+  padding: 7px 8px 6px 10px;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-line);
+  border-radius: 6px;
+  box-shadow: none;
+  translate: none;
+  transform: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score::before, .dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score::after, .dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score > img { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .label { grid-area: label; position: static; align-self: start; text-transform: uppercase; letter-spacing: .04em; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .label:hover { color: var(--sd-accent); }
+/* The score itself: a framed number beside the modifier */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .score {
+  grid-area: score;
+  align-self: end;
+  position: static;
+  display: grid;
+  place-items: center;
+  width: auto;
+  min-width: calc(34px * var(--sd-space));
+  height: calc(28px * var(--sd-space));
+  margin: 0;
+  padding: 0 4px;
+  border: 1.5px solid color-mix(in oklab, var(--sd-accent) 55%, var(--sd-border));
+  border-radius: 5px;
+  background: var(--sd-bg);
+  color: var(--sd-text);
+  font-family: var(--sd-font-title);
+  font-size: calc(21px * var(--sd-title-scale));
+  font-weight: normal;
+  line-height: 1;
+  translate: none;
+  transform: none;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .score input {
+  width: 2.4ch; height: 100%; padding: 0; margin: 0; border: none; background: none;
+  text-align: center; font: inherit; color: var(--sd-text);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .mod { grid-area: mod; align-self: end; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .mod .sign { font: inherit; color: inherit; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .mod .config-button { color: var(--sd-muted); font-size: 12px; }
+/* NPC: saving throw chip bottom-right of each ability */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab {
+  grid-area: save;
+  align-self: start;
+  justify-self: end;
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: auto;
+  height: 18px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid var(--sd-line);
+  background: var(--sd-bg);
+  color: var(--sd-text);
+  font-family: var(--sd-font-body);
+  font-size: calc(11px * var(--sd-scale));
+  font-weight: 700;
+  translate: none;
+  transform: none;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab::before, .dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab proficiency-cycle { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab i { order: -1; color: var(--sd-muted); font-size: 9px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .ability-score .save-tab:hover { border-color: var(--sd-accent); }
+
+/* ---------- 4. Tab bar ---------- */
+.sd-classic:not(#sd-x) .sd-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sd-gap);
+  padding: 0 var(--sd-pad);
+  border-bottom: 1px solid var(--sd-line);
+  background: color-mix(in oklab, var(--sd-header) 45%, transparent);
+  flex: none;
+}
+.sd-classic:not(#sd-x) .sd-tab-list { display: flex; flex-wrap: wrap; gap: 0; flex: 1; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  margin: 0 0 -1px;
+  padding: calc(8px * var(--sd-space)) calc(8px * var(--sd-space)) calc(7px * var(--sd-space));
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--sd-muted);
+  font-family: var(--sd-font-body);
+  font-size: calc(13.5px * var(--sd-scale));
+  font-weight: 600;
+  line-height: 1.1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-tab i { font-size: .9em; opacity: .8; }
+.sd-classic:not(#sd-x) .sd-tab:hover { color: var(--sd-text); background: none; }
+.sd-classic:not(#sd-x) .sd-tab.active { color: var(--sd-text); border-bottom-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-tab.active i { color: var(--sd-accent); opacity: 1; }
+.sd-classic:not(#sd-x) .sd-tab.drag-over { background: var(--sd-accent-soft); }
+.sd-classic:not(#sd-x) .sd-nav-tools { display: flex; gap: 6px; padding-bottom: 5px; }
+.sd-classic:not(#sd-x) .sd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--sd-border);
+  border-radius: 999px;
+  background: var(--sd-card);
+  color: var(--sd-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-btn:hover { color: var(--sd-text); border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-btn.active { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+
+/* ---------- 5. Pages, columns, blocks ---------- */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  display: block;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-body > .main-content {
+  position: static;
+  inset: auto;
+  height: 100%;
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow: hidden;
+}
+.sd-classic:not(#sd-x) .sd-page {
+  display: grid;
+  grid-template-columns: var(--sd-cols, 1fr);
+  align-items: start;
+  gap: calc(var(--sd-pad) * 1.4);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--sd-pad) var(--sd-pad) calc(var(--sd-pad) * 2);
+}
+.sd-classic:not(#sd-x) .sd-page[hidden] { display: none; }
+.sd-classic:not(#sd-x) .sd-column { display: flex; flex-direction: column; gap: calc(var(--sd-pad) * 1.2); min-width: 0; }
+.sd-classic:not(#sd-x) .sd-block { min-width: 0; position: relative; }
+
+/* Block titles (only for blocks dnd5e doesn't title itself) and dnd5e's own section headings share one style */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) :is(.sd-block-title, .sd-block filigree-box > h3, .sd-block .pills-group > h3, .sd-block .favorites > h3, .sd-block legend) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  padding: 0 0 4px;
+  border: none;
+  border-bottom: 2px solid var(--sd-accent);
+  color: var(--sd-text);
+  font-family: var(--sd-font-title);
+  font-size: calc(18px * var(--sd-title-scale));
+  font-weight: normal;
+  line-height: 1.1;
+  text-transform: none;
+  letter-spacing: 0;
+  justify-content: flex-start;
+  text-align: left;
+  background: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) :is(.sd-block-title, .sd-block filigree-box > h3, .sd-block .pills-group > h3, .sd-block .favorites > h3) :is(i, dnd5e-icon) { color: var(--sd-accent); font-size: .8em; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(filigree-box > h3, .pills-group > h3, .favorites > h3) span { font: inherit; text-transform: none; letter-spacing: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .pills-group > h3 .counter { margin-left: auto; font-family: var(--sd-font-body); font-size: 12px; color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block filigree-box { background: none; border: none; box-shadow: none; padding: 0; margin: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block filigree-box::part(border),
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block filigree-box::part(corner) { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .pills-group + .pills-group { margin-top: 12px; }
+.sd-classic:not(#sd-x) .sd-empty { color: var(--sd-muted); font-style: italic; margin: 4px 0; }
+
+/* Favorites: the main play list */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites { position: static; padding: 0; margin: 0; background: none; overflow: visible; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites > ul { gap: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites > ul > li.item {
+  padding: calc(5px * var(--sd-space)) 6px;
+  border-bottom: 1px solid var(--sd-faint);
+  border-radius: 0;
+  background: none;
+  gap: 10px;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites > ul > li.item:hover { background: var(--sd-faintest); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites > ul > li.item figure { width: 34px; height: 34px; border-radius: var(--sd-radius); flex: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites .name-stacked .title { font-family: var(--sd-font-body); font-weight: 700; font-size: calc(14px * var(--sd-scale)); color: var(--sd-text); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites .name-stacked .subtitle { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites .info .primary { font-family: var(--sd-font-title); font-size: calc(19px * var(--sd-title-scale)); color: var(--sd-text); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites .info .secondary { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .favorites > ul > li.drop { border: 1px dashed var(--sd-border); border-radius: var(--sd-radius); color: var(--sd-muted); margin-top: 8px; }
+
+/* Combat chips */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenges {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  height: auto;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenge {
+  position: static;
+  inset: auto;
+  translate: none;
+  transform: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 6px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenge::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenge::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenge .value { position: static; font-family: var(--sd-font-title); font-size: calc(22px * var(--sd-title-scale)); color: var(--sd-text); line-height: 1; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .lozenge .label { position: static; font-family: var(--sd-font-body); font-size: calc(11px * var(--sd-scale)); color: var(--sd-muted); text-transform: none; letter-spacing: 0; }
+
+/* Hit dice, death saves, exhaustion */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter-group { position: static; margin: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter-group > .label {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 0 0 4px;
+  border-bottom: 2px solid var(--sd-accent);
+  font-family: var(--sd-font-title); font-size: calc(18px * var(--sd-title-scale)); color: var(--sd-text); text-transform: none; letter-spacing: 0;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block-hitDice .meter-group > .label { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter {
+  height: calc(26px * var(--sd-space));
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  background: var(--meter-background);
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter.hit-dice::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter.hit-dice.progress::before { background: var(--sd-hd); border-radius: calc(var(--sd-radius) - 1px); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .meter .label { color: #fff; text-shadow: 0 0 3px rgb(0 0 0 / .8); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves {
+  position: static;
+  inset: auto;
+  translate: none;
+  transform: none;
+  width: auto;
+  height: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pips {
+  position: static; display: flex; align-items: center; gap: 5px; margin: 0; translate: none; transform: none;
+  font-size: calc(11px * var(--sd-scale)); color: var(--sd-muted);
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pips:first-child { justify-content: flex-end; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pips:first-child::before { content: "Successes"; margin-right: 3px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pips:last-child::after { content: "Failures"; margin-left: 3px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.death-saves, .sd-piece) .pip {
+  position: static; width: 15px; height: 15px; min-width: 0; margin: 0; padding: 0; translate: none; transform: none;
+  border: 1.5px solid color-mix(in oklab, var(--sd-text) 45%, transparent); border-radius: 50%; background: none; box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.death-saves, .sd-piece) .pip::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.death-saves, .sd-piece) .pip::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.death-saves, .sd-piece) .pip:hover { border-color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pip[aria-pressed="true"] { background: var(--sd-hp); border-color: var(--sd-hp); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .pip.failure[aria-pressed="true"] { background: #b03a2e; border-color: #b03a2e; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .death-save {
+  position: static; display: grid; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; translate: none; transform: none;
+  border: 1px solid var(--sd-border); border-radius: 50%; background: var(--sd-card); color: var(--sd-muted); box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .death-save:hover { color: var(--sd-accent); border-color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .death-saves .death-save dnd5e-icon { width: 20px; height: 20px; --icon-fill: currentColor; }
+
+/* Exhaustion: six numbered steps */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block-exhaustion .sd-piece > .sd-wrap .sd-wrap .sd-wrap .top,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block-exhaustion .top { display: flex; gap: 5px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block-exhaustion .pips { position: static; display: contents; translate: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block.sd-block-exhaustion .sd-piece .pip {
+  display: grid; place-items: center; width: auto; height: 26px; flex: 1; border-radius: var(--sd-radius);
+  border-width: 1px; border-color: var(--sd-border); background: var(--sd-card);
+  color: var(--sd-muted); font-size: 12px; font-weight: 700;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block.sd-block-exhaustion .sd-piece .pip::after { content: attr(data-n); display: block; position: static; inset: auto; width: auto; height: auto; background: none; box-shadow: none; transform: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block.sd-block-exhaustion .sd-piece .pip:hover { border-color: var(--sd-accent); color: var(--sd-text); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block.sd-block-exhaustion .sd-piece .pip[aria-pressed="true"] { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+
+/* Skills / saves / tools lists */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.skills, .tools) > ul { margin: 0; padding: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.skills, .tools, .saves) li { border-bottom: 1px solid var(--sd-faint); min-height: calc(26px * var(--sd-space)); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.skills, .tools) li:hover { background: var(--sd-faintest); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.skills, .tools, .saves) .bonus { color: var(--sd-text); font-weight: 700; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.skills, .tools) .ability { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves > ul {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 0; padding: 0; list-style: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  margin: 0; padding: 0 2px; border: none; border-bottom: 1px solid var(--sd-faint); border-radius: 0; background: none; box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li::after { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li .abbr { display: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li .full { display: block; text-align: left; color: var(--sd-text); font-size: calc(13px * var(--sd-scale)); text-transform: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li .bonus { font-size: calc(14px * var(--sd-scale)); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .saves li.full .full { font-weight: 700; }
+
+/* Origin cards & pills */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .pills-lg { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block :is(.pill, .pill-lg) { background: var(--sd-card); border: 1px solid var(--sd-line); color: var(--sd-text); box-shadow: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .pill-lg.texture { background-image: none; }
+
+/* XP */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .xp-label { display: block; position: static; color: var(--sd-text); font-family: var(--sd-font-body); text-transform: none; letter-spacing: 0; font-size: calc(14px * var(--sd-scale)); margin-bottom: 4px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .xp-label .max { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .xp-bar {
+  position: static; height: 8px; border: 1px solid var(--sd-line); border-radius: 4px;
+  background: linear-gradient(to right, var(--sd-accent) var(--bar-percentage), transparent var(--bar-percentage));
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .xp-bar::before,
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .xp-bar::after { display: none; }
+
+/* Item lists (inventory, features, spells, effects) */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .tab-body { position: static; overflow: visible; height: auto; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .tab-body > .tab { display: flex; flex-direction: column; gap: var(--sd-gap); height: auto; overflow: visible; padding: 0; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .items-section {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .items-header {
+  background: none;
+  border: none;
+  border-bottom: 2px solid var(--sd-accent);
+  border-radius: 0;
+  color: var(--sd-text);
+  text-shadow: none;
+  padding-left: 2px;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .items-header h3 { font-family: var(--sd-font-title); font-size: calc(18px * var(--sd-title-scale)); color: var(--sd-text); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .items-header .item-header { color: var(--sd-muted); font-size: 11px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .item-list > .item { border-bottom: 1px solid var(--sd-faint); background: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .item-list > .item:hover { background: var(--sd-faintest); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .item-name .title { font-weight: 600; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block item-list-controls search {
+  background: var(--sd-input);
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius);
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .encumbrance.card { background: var(--sd-card); border: 1px solid var(--sd-line); box-shadow: none; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-block .currency { gap: 6px; }
+
+/* The "+" create button only where it makes sense */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) > .window-content > .create-child {
+  background: var(--sd-accent);
+  color: var(--sd-accent-text);
+  border: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / .3);
+}
+.dnd5e2.sheet.actor.sd-classic.sd-no-create:not(#sd-x) > .window-content > .create-child { display: none; }
+
+/* ---------- 6. Arrange mode ---------- */
+.sd-classic.sd-arranging:not(#sd-x) .sd-page { background: repeating-linear-gradient(135deg, transparent 0 14px, var(--sd-faintest) 14px 15px); }
+.sd-classic.sd-arranging:not(#sd-x) .sd-column {
+  padding: 8px;
+  border: 1px dashed var(--sd-border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--sd-bg) 85%, transparent);
+  min-height: 140px;
+}
+.sd-classic.sd-arranging:not(#sd-x) .sd-column.drag-over { border-color: var(--sd-accent); background: var(--sd-accent-soft); }
+.sd-classic:not(#sd-x) .sd-column-chrome { display: flex; align-items: center; gap: 4px; justify-content: center; color: var(--sd-muted); font-size: 12px; }
+.sd-classic:not(#sd-x) .sd-col-width { min-width: 56px; text-align: center; }
+.sd-classic.sd-arranging:not(#sd-x) .sd-block {
+  border: 1px solid var(--sd-border);
+  border-radius: 6px;
+  background: var(--sd-bg);
+  overflow: hidden;
+}
+.sd-classic.sd-arranging:not(#sd-x) .sd-block > .sd-block-body > :is(.sd-piece, .sd-cv) {
+  max-height: 150px;
+  overflow: hidden;
+  padding: 6px 8px;
+  pointer-events: none;
+  opacity: .55;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.sd-classic.sd-arranging:not(#sd-x) .sd-block.dragging { opacity: .35; }
+.sd-classic:not(#sd-x) .sd-block-chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  background: var(--sd-header);
+  border-bottom: 1px solid var(--sd-line);
+  cursor: grab;
+  font-weight: 700;
+}
+.sd-classic:not(#sd-x) .sd-block-chrome .sd-grip { color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-block-chrome > i:nth-child(2) { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-block-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-icon-btn {
+  width: 24px; height: 24px; padding: 0; margin: 0; flex: none;
+  display: inline-grid; place-items: center;
+  border: 1px solid transparent; border-radius: 4px; background: none; color: var(--sd-muted); box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-icon-btn:hover:not(:disabled) { border-color: var(--sd-border); color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-icon-btn:disabled { opacity: .3; cursor: default; }
+.sd-classic:not(#sd-x) .sd-drop-marker { height: 4px; border-radius: 2px; background: var(--sd-accent); margin: -2px 0; }
+.sd-classic:not(#sd-x) .sd-drop-end {
+  border: 1px dashed var(--sd-border); border-radius: 6px; padding: 10px; text-align: center; color: var(--sd-muted); font-size: 12px;
+}
+.sd-classic:not(#sd-x) .sd-add-column {
+  align-self: stretch; width: 28px; height: auto; padding: 0; margin: 0;
+  border: 1px dashed var(--sd-border); border-radius: 8px; background: none; color: var(--sd-muted); cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-add-column:hover { color: var(--sd-accent); border-color: var(--sd-accent); }
+
+/* Tabs while arranging */
+.sd-classic.sd-arranging:not(#sd-x) .sd-tab { padding: 5px 6px; gap: 3px; cursor: default; }
+.sd-classic:not(#sd-x) .sd-tab-icon { width: 26px; height: 26px; padding: 0; border: none; background: none; color: var(--sd-accent); box-shadow: none; cursor: pointer; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) input.sd-tab-name {
+  width: auto; height: 26px; padding: 0 4px; border: 1px solid var(--sd-line); border-radius: 4px;
+  background: var(--sd-input); color: var(--sd-text); font: inherit;
+}
+.sd-classic:not(#sd-x) .sd-tab-tools { display: none; }
+.sd-classic:not(#sd-x) .sd-tab.active .sd-tab-tools { display: inline-flex; }
+.dnd5e2.sheet.actor.sd-classic.sd-arranging:not(#sd-x) .sd-tab:not(.active) input.sd-tab-name { background: none; border-color: transparent; color: var(--sd-muted); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-tab-tools button { width: 20px; height: 24px; padding: 0; border: none; background: none; color: var(--sd-muted); box-shadow: none; font-size: 10px; cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-tab-tools button:hover:not(:disabled) { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-tab-tools button:disabled { opacity: .25; }
+
+/* Tray of blocks that aren't on the sheet */
+.sd-classic:not(#sd-x) .sd-tray {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: 10px var(--sd-pad) 12px;
+  border-top: 1px solid var(--sd-line);
+  background: var(--sd-header);
+}
+.sd-classic:not(#sd-x) .sd-tray[hidden] { display: none; }
+.sd-classic:not(#sd-x) .sd-tray.drag-over { background: var(--sd-accent-soft); }
+.sd-classic:not(#sd-x) .sd-tray-lists { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-tray-head { display: flex; align-items: baseline; gap: 8px; color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-tray-title { font-weight: 700; }
+.sd-classic:not(#sd-x) .sd-tray-hint { color: var(--sd-muted); font-size: 12px; }
+.sd-classic:not(#sd-x) .sd-tray-head-header { margin-top: 4px; }
+.sd-classic:not(#sd-x) .sd-tray-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.sd-classic:not(#sd-x) .sd-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+  border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-card); cursor: grab; font-size: 11.5px; font-weight: 600;
+}
+.sd-classic:not(#sd-x) .sd-chip i { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-tray-empty { color: var(--sd-muted); font-style: italic; font-size: 12px; }
+.sd-classic:not(#sd-x) .sd-tray-actions { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sd-classic:not(#sd-x) .sd-tab { transition: color .12s, border-color .12s; }
+}
+
+/* ======================================================================
+   7. Vehicles, groups, encounters: colours only (dnd5e's own layout)
+   ====================================================================== */
+.dnd5e2.sheet.actor.sd-skin.sd-classic:not(#sd-x) .document-name { color: var(--sd-text); text-shadow: none; }
+.dnd5e2.sheet.actor.sd-skin.sd-classic:not(#sd-x) nav.tabs-right { background: var(--sd-header); border-color: var(--sd-border); }
+.dnd5e2.sheet.actor.sd-skin.sd-classic:not(#sd-x) nav.tabs-right > .item.active { background: var(--sd-accent); color: var(--sd-accent-text); }
+.dnd5e2.sheet.actor.sd-skin.sd-classic:not(#sd-x) nav.sheet-tabs > [data-tab].active { color: var(--sd-accent); border-color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-skin.sd-classic:not(#sd-x) .items-header { background: none; border-bottom: 2px solid var(--sd-accent); color: var(--sd-text); border-radius: 0; }
+
+
+/* ======================================================================
+   8. Header rows (arrangeable stat cells)
+   ====================================================================== */
+.sd-classic:not(#sd-x) .sd-hrow { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-hrow.is-empty { display: none; }
+.sd-classic:not(#sd-x) .sd-hrow-top { grid-area: vitals; flex-wrap: wrap; justify-content: flex-end; }
+.sd-classic:not(#sd-x) .sd-hrow-strip { grid-area: abilities; flex-wrap: wrap; }
+.sd-classic:not(#sd-x) .sd-widget { position: relative; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-stat:is(.sd-widget) { width: calc(96px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-stat.is-medium { width: calc(170px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-stat.sd-stat-hp { width: calc(230px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .sd-widget { flex: 1 1 calc(96px * var(--sd-space)); width: auto; }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .sd-w-abilities { flex: 6 1 520px; }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .is-medium { flex: 1 0 calc(170px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .sd-stat-hp { flex: 2 1 calc(230px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-hrow-top > .sd-w-abilities { flex: 1 1 100%; }
+.sd-classic:not(#sd-x) .sd-stat.sd-stat-spellSlots { height: auto; min-height: var(--sd-cell-h); }
+
+/* Module-drawn cells: the same big number as level and AC */
+.sd-classic:not(#sd-x) .sd-wv { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-wv-num {
+  margin: 0; padding: 0; border: none; background: none; box-shadow: none; width: auto; height: auto;
+  color: var(--sd-text); font-family: var(--sd-font-title); font-size: calc(30px * var(--sd-title-scale)); font-weight: normal; line-height: .9;
+}
+.sd-classic:not(#sd-x) button.sd-wv-num { cursor: pointer; }
+.sd-classic:not(#sd-x) button.sd-wv-num:hover { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-wv-note { color: var(--sd-muted); font-size: calc(12px * var(--sd-scale)); font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-wv-extra { color: var(--sd-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.sd-classic:not(#sd-x) .sd-widget-na { color: var(--sd-muted); font-size: 11px; font-style: italic; }
+
+.sd-classic:not(#sd-x) .sd-wpips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sd-classic:not(#sd-x) .sd-wpip {
+  width: 15px; height: 15px; min-width: 0; margin: 0; padding: 0; flex: none;
+  border: 1.5px solid color-mix(in oklab, var(--sd-text) 45%, transparent); border-radius: 50%;
+  background: none; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-wpip:hover:not(:disabled) { border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-wpip:disabled { cursor: default; }
+.sd-classic:not(#sd-x) .sd-wpip.on { background: var(--sd-accent); border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-wpips.success .sd-wpip.on { background: var(--sd-hp); border-color: var(--sd-hp); }
+.sd-classic:not(#sd-x) .sd-wpips.failure .sd-wpip.on { background: #c0392b; border-color: #c0392b; }
+.sd-classic:not(#sd-x) .sd-wpips.exhaustion .sd-wpip { border-radius: 4px; }
+.sd-classic:not(#sd-x) .sd-wpips.slots { gap: 3px; }
+.sd-classic:not(#sd-x) .sd-wpips.slots .sd-wpip { width: 11px; height: 11px; border-width: 1.5px; }
+.sd-classic:not(#sd-x) .sd-wdeath { display: flex; align-items: center; gap: 7px; }
+.sd-classic:not(#sd-x) .sd-wdeath .sd-wpips { flex-wrap: nowrap; }
+.sd-classic:not(#sd-x) .sd-wdeath-roll {
+  display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; flex: none;
+  border: 1px solid var(--sd-border); border-radius: 50%; background: var(--sd-bg); color: var(--sd-muted); font-size: 11px; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-wdeath-roll:hover:not(:disabled) { color: var(--sd-accent); border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-wslots { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 4px; }
+.sd-classic:not(#sd-x) .sd-wslot { display: flex; align-items: center; gap: 5px; }
+.sd-classic:not(#sd-x) .sd-wslot-lv { color: var(--sd-muted); font-size: 11px; font-weight: 700; min-width: 24px; }
+
+/* Arranging the header */
+.sd-classic:not(#sd-x) .sd-header-arranging .sd-hrow {
+  min-height: calc(var(--sd-cell-h, 58px) + 10px);
+  padding: 4px;
+  border: 1px dashed var(--sd-border);
+  border-radius: 8px;
+  align-items: stretch;
+}
+.sd-classic:not(#sd-x) .sd-header-arranging { --sd-cell-h: calc(58px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-header-arranging .sd-hrow.drag-over { border-color: var(--sd-accent); background: var(--sd-accent-soft); }
+.sd-classic:not(#sd-x) .sd-hrow-drop {
+  display: none; align-items: center; justify-content: center; flex: 1 0 90px; min-height: 40px;
+  color: var(--sd-muted); font-size: 12px; border-radius: 6px;
+}
+.sd-classic:not(#sd-x) .sd-header-arranging .sd-hrow-drop { display: flex; }
+.sd-classic:not(#sd-x) .sd-header-arranging .sd-hrow:has(.sd-widget) .sd-hrow-drop { display: none; }
+.sd-classic:not(#sd-x) .sd-widget-chrome {
+  position: absolute; inset: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 3px; border-radius: 6px; cursor: grab;
+  outline: 1px dashed color-mix(in oklab, var(--sd-accent) 60%, transparent); outline-offset: -1px;
+  background: color-mix(in oklab, var(--sd-bg) 25%, transparent);
+}
+.sd-classic:not(#sd-x) .sd-widget-chrome:hover { background: var(--sd-accent-soft); }
+.sd-classic:not(#sd-x) .sd-widget-chrome .sd-grip { color: var(--sd-muted); font-size: 11px; padding: 2px; }
+.sd-classic:not(#sd-x) .sd-widget-chrome .sd-widget-remove { width: 20px; height: 20px; background: var(--sd-card); border-color: var(--sd-border); }
+.sd-classic:not(#sd-x) .sd-widget.dragging { opacity: .35; }
+.sd-classic:not(#sd-x) .sd-widget-marker { width: 4px; align-self: stretch; border-radius: 2px; background: var(--sd-accent); flex: none; }
+
+/* Tray additions */
+.sd-classic:not(#sd-x) .sd-chip.is-off { border-style: dashed; border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-chip-count {
+  display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; background: var(--sd-faint); color: var(--sd-muted); font-size: 10px;
+}
+.sd-classic:not(#sd-x) .sd-chip-widget { border-style: dashed; }
+
+/* ======================================================================
+   9. Combat actions view
+   ====================================================================== */
+.sd-classic:not(#sd-x) .sd-cv { display: flex; flex-direction: column; gap: calc(14px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-cv-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sd-classic:not(#sd-x) .sd-cv-chip {
+  display: inline-flex; align-items: center; gap: 6px; width: auto; height: 28px; margin: 0; padding: 0 12px;
+  border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-card); color: var(--sd-text);
+  font-family: var(--sd-font-body); font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-cv-chip:hover { border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-cv-chip.active { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.sd-classic:not(#sd-x) .sd-cv-count { font-size: 11px; opacity: .75; }
+.sd-classic:not(#sd-x) .sd-cv-hidden-note { margin-left: auto; color: var(--sd-muted); font-size: 11.5px; font-style: italic; }
+
+.sd-classic:not(#sd-x) :is(.sd-cv-head, .sd-cv-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 132px 84px 54px 56px;
+  align-items: center;
+  column-gap: 8px;
+}
+.sd-classic:not(#sd-x) .sd-cv-head { padding: 0 2px 4px; border-bottom: 2px solid var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-cv-title {
+  margin: 0; padding: 0; border: none; color: var(--sd-text);
+  font-family: var(--sd-font-title); font-size: calc(18px * var(--sd-title-scale)); font-weight: normal; line-height: 1.1;
+}
+.sd-classic:not(#sd-x) .sd-cv-col { color: var(--sd-muted); font-size: 11px; font-weight: 600; text-align: center; }
+.sd-classic:not(#sd-x) .sd-cv-list { margin: 0; padding: 0; list-style: none; }
+.sd-classic:not(#sd-x) .sd-cv-row { padding: calc(4px * var(--sd-space)) 2px; border-bottom: 1px solid var(--sd-faint); }
+.sd-classic:not(#sd-x) .sd-cv-row:hover { background: var(--sd-faintest); }
+.sd-classic:not(#sd-x) .sd-cv-row.is-hidden { opacity: .5; background: repeating-linear-gradient(135deg, transparent 0 8px, var(--sd-faintest) 8px 9px); }
+.sd-classic:not(#sd-x) .sd-cv-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-cv-img {
+  position: relative; flex: none; width: 34px; height: 34px; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--sd-border); border-radius: 5px; background: var(--sd-card); box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-cv-img img { width: 100%; height: 100%; object-fit: cover; border: none; display: block; }
+.sd-classic:not(#sd-x) .sd-cv-img-die {
+  position: absolute; inset: 0; display: grid; place-items: center; opacity: 0;
+  background: color-mix(in oklab, var(--sd-accent) 80%, transparent); color: var(--sd-accent-text); font-size: 16px;
+}
+.sd-classic:not(#sd-x) .sd-cv-img:hover .sd-cv-img-die, .sd-classic:not(#sd-x) .sd-cv-img:focus-visible .sd-cv-img-die { opacity: 1; }
+.sd-classic:not(#sd-x) .sd-cv-name { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-cv-item { font-weight: 700; font-size: calc(14px * var(--sd-scale)); color: var(--sd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-cv-name:hover .sd-cv-item { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-cv-sub { color: var(--sd-muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-cv-val { text-align: center; font-size: calc(13px * var(--sd-scale)); color: var(--sd-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-cv-val.hit { font-family: var(--sd-font-title); font-size: calc(18px * var(--sd-title-scale)); }
+.sd-classic:not(#sd-x) .sd-cv-val.rng, .sd-classic:not(#sd-x) .sd-cv-val.uses { color: var(--sd-muted); font-size: 12px; }
+.sd-classic:not(#sd-x) .sd-cv-tools { display: flex; justify-content: flex-end; gap: 2px; }
+.sd-classic:not(#sd-x) .sd-cv-btn {
+  display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0;
+  border: 1px solid transparent; border-radius: 4px; background: none; color: var(--sd-muted); font-size: 11px; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-cv-btn:hover { color: var(--sd-accent); border-color: var(--sd-border); }
+.sd-classic:not(#sd-x) .sd-cv-row:not(:hover, :focus-within) .sd-cv-hide { opacity: 0; }
+.sd-classic:not(#sd-x) .sd-cv-unhide { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-cv-desc {
+  grid-column: 1 / -1; margin: 6px 0 4px 44px; padding: 8px 12px;
+  border-left: 2px solid var(--sd-accent); background: var(--sd-faintest); border-radius: 0 6px 6px 0;
+  font-size: calc(13px * var(--sd-scale)); line-height: 1.45; color: var(--sd-text);
+}
+.sd-classic:not(#sd-x) .sd-cv-desc p { margin: 0 0 6px; }
+.sd-classic:not(#sd-x) .sd-cv-props { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.sd-classic:not(#sd-x) .sd-cv-props li { padding: 1px 8px; border: 1px solid var(--sd-line); border-radius: 999px; font-size: 11px; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-cv-loading { color: var(--sd-muted); font-style: italic; }
+@container (max-width: 560px) {
+  .sd-classic:not(#sd-x) :is(.sd-cv-head, .sd-cv-row) { grid-template-columns: minmax(0, 1fr) 64px 110px 50px; }
+  .sd-classic:not(#sd-x) :is(.sd-cv-head, .sd-cv-row) > :is(.rng, .uses, .sd-cv-col:nth-child(4), .sd-cv-col:nth-child(5)) { display: none; }
+}
+.sd-classic:not(#sd-x) .sd-block-actions { container-type: inline-size; }
+
+/* ======================================================================
+   10. Description modes: one drop-down arrow on every list row
+   ====================================================================== */
+.sd-classic:not(#sd-x) .sd-root [data-action="toggleExpand"] { display: none; }
+.sd-classic:not(#sd-x) .favorites > ul > li.item { position: relative; }
+.sd-classic:not(#sd-x) .sd-row-expand {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin: 0 0 0 2px; padding: 0;
+  border: 1px solid transparent; border-radius: 4px; background: none; color: var(--sd-muted); font-size: 11px;
+  box-shadow: none; cursor: pointer; vertical-align: middle;
+}
+.sd-classic:not(#sd-x) .sd-row-expand:hover { color: var(--sd-accent); border-color: var(--sd-border); }
+.sd-classic:not(#sd-x) .sd-row-expand[aria-expanded="true"] { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .item-list .item-row:has(> .sd-row-expand) { position: relative; }
+.sd-classic:not(#sd-x) .sd-row-desc {
+  display: block; margin: 2px 6px 8px 44px; padding: 8px 12px; list-style: none;
+  border-left: 2px solid var(--sd-accent); background: var(--sd-faintest); border-radius: 0 6px 6px 0;
+  font-family: var(--sd-font-body); font-size: calc(13px * var(--sd-scale)); line-height: 1.45; color: var(--sd-text);
+  text-align: left; white-space: normal;
+}
+.sd-classic:not(#sd-x) .sd-row-desc p { margin: 0 0 6px; }
+.sd-classic:not(#sd-x) .sd-row-desc p:last-child { margin-bottom: 0; }
+.sd-classic:not(#sd-x) .sd-row-props { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.sd-classic:not(#sd-x) .sd-row-props li { padding: 1px 8px; border: 1px solid var(--sd-line); border-radius: 999px; font-size: 11px; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-row-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sd-classic:not(#sd-x) .sd-row-act {
+  display: inline-flex; align-items: center; gap: 6px; width: auto; height: 26px; margin: 0; padding: 0 10px;
+  border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-card); color: var(--sd-text);
+  font-size: 12px; font-weight: 600; text-transform: none; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-row-act i { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-row-act:hover { border-color: var(--sd-accent); }
+
+/* ======================================================================
+   11. Vehicle sheet touch-up (dnd5e's layout, Classic look)
+   ====================================================================== */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) { --sd-cell-radius: 6px; }
+
+/* Sidebar: one card with the ship's picture, name and travel stats */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar {
+  gap: 0;
+  padding: 10px;
+  margin: 8px 8px 8px 0;
+  background: var(--sd-card);
+  border: 1px solid var(--sd-line);
+  border-radius: 8px;
+  scrollbar-width: thin;
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .portrait {
+  margin: 0 0 10px;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-cell-radius);
+  overflow: hidden;
+  background: var(--sd-bg);
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .portrait img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: none; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .name { margin: 0 0 8px; text-align: center; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .document-name {
+  font-family: var(--sd-font-title);
+  font-size: calc(26px * var(--sd-title-scale));
+  font-weight: normal;
+  line-height: 1.05;
+  color: var(--sd-text);
+  text-shadow: none;
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .name hr { margin: 6px 20% ; border: none; border-top: 2px solid var(--sd-accent); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .name em { color: var(--sd-muted); font-size: calc(13px * var(--sd-scale)); font-style: normal; font-weight: 600; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .name select { background: var(--sd-input); color: var(--sd-text); border: 1px solid var(--sd-border); border-radius: 4px; }
+
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group { margin: 0; padding: 7px 2px; border-top: 1px solid var(--sd-faint); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group:last-of-type { border-bottom: 1px solid var(--sd-faint); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group h3 {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0; padding: 0; border: none; background: none;
+  color: var(--sd-text); font-family: var(--sd-font-body); font-size: calc(13px * var(--sd-scale));
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group h3 > i { color: var(--sd-accent); width: 16px; text-align: center; font-size: 12px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group h3 > .roboto-upper {
+  font-family: var(--sd-font-body); font-size: calc(12px * var(--sd-scale)); font-weight: 600;
+  text-transform: none; letter-spacing: 0; color: var(--sd-muted);
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group h3 :is(.counter, .text) {
+  margin-left: auto; font-family: var(--sd-font-body); font-size: calc(13px * var(--sd-scale)); font-weight: 700; color: var(--sd-text);
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group h3 .counter .unit { color: var(--sd-muted); font-weight: 600; margin-left: 2px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group :is(input, select) { background: var(--sd-input); color: var(--sd-text); border: 1px solid var(--sd-border); border-radius: 4px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-sidebar .pills-group .pills .pill { background: var(--sd-bg); border-color: var(--sd-line); color: var(--sd-text); }
+
+/* Body */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-body { padding-top: 8px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-body .main-content .tab-body .tab { padding-top: 0; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .main-content .inventory-element { padding-top: 0; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .currency { gap: 6px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .currency input { background: var(--sd-input); border: 1px solid var(--sd-line); border-radius: 4px; color: var(--sd-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .currency :is(button, .gold-button) { background: var(--sd-card); border: 1px solid var(--sd-border); color: var(--sd-muted); box-shadow: none; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) item-list-controls search { background: var(--sd-input); border: 1px solid var(--sd-line); border-radius: 6px; box-shadow: none; }
+
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .items-header {
+  padding: 0 4px 3px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid var(--sd-accent);
+  border-radius: 0;
+  color: var(--sd-text);
+  text-shadow: none;
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .items-header h3 {
+  font-family: var(--sd-font-title); font-size: calc(18px * var(--sd-title-scale)); font-weight: normal; color: var(--sd-text);
+}
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .items-header .item-header { color: var(--sd-muted); font-family: var(--sd-font-body); font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .item-list > .item { background: none; border-bottom: 1px solid var(--sd-faint); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .item-list > .item:hover { background: var(--sd-faintest); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .item-name .title { font-family: var(--sd-font-body); font-weight: 700; color: var(--sd-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .item-name .subtitle { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .items-section .item-image { border-radius: 4px; border: 1px solid var(--sd-border); }
+
+/* Cargo weight bar */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .encumbrance { background: var(--sd-card); border: 1px solid var(--sd-line); border-radius: 6px; box-shadow: none; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .encumbrance .meter { background: color-mix(in oklab, #000 55%, var(--sd-header)); border: none; border-radius: 4px; }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .encumbrance .meter::before { background: var(--sd-accent); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .encumbrance .meter .label { color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .6); font-family: var(--sd-font-body); font-weight: 700; }
+
+/* Side tabs */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) nav.tabs-right > .item { background: var(--sd-card); border-color: var(--sd-border); color: var(--sd-muted); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) nav.tabs-right > .item:hover { color: var(--sd-accent); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) nav.tabs-right > .item.active { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) nav.tabs-right > .item dnd5e-icon { --icon-fill: currentColor; }
+
+/* Stations column (ships with crew stations) */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-stations :is(h3, legend, .header) { color: var(--sd-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-stations .abilities .header { color: var(--sd-muted); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-stations .abilities :is(.score, .modifier, .saving-throw) { background: var(--sd-input); border-color: var(--sd-line); color: var(--sd-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-stations :is(.station, .card) { background: var(--sd-card); border: 1px solid var(--sd-line); border-radius: 6px; box-shadow: none; }
+
+/* Description */
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .sheet-description :is(.card, .editor, prose-mirror) { background: var(--sd-card); border-color: var(--sd-line); color: var(--sd-text); }
+.dnd5e2.sheet.actor.vehicle.sd-skin.sd-classic:not(#sd-x) .create-child { background: var(--sd-accent); color: var(--sd-accent-text); border: none; }
+
+/* ======================================================================
+   12. Heal / damage box, conditions, spending uses, row order
+   ====================================================================== */
+.sd-classic:not(#sd-x) .sd-stat.is-narrow { width: calc(104px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-stat.sd-stat-hpAdjust { padding: 5px; justify-content: stretch; height: calc(var(--sd-cell-h) + 30px); }
+.sd-classic:not(#sd-x) .sd-hrow:has(> .sd-stat-hpAdjust) { align-items: center; }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .sd-stat-hpAdjust { flex: 0 0 calc(104px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-whp { display: flex; flex-direction: column; gap: 3px; height: 100%; }
+.sd-classic:not(#sd-x) .sd-whp-btn {
+  flex: 1 1 0; min-height: 0; width: 100%; margin: 0; padding: 0;
+  display: grid; place-items: center; height: auto;
+  border: 1px solid color-mix(in oklab, currentColor 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in oklab, currentColor 8%, transparent);
+  font-family: var(--sd-font-body); font-size: calc(11px * var(--sd-scale)); font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1;
+  box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-whp-btn.heal { color: #3fbf6a; }
+.sd-classic:not(#sd-x) .sd-whp-btn.damage { color: #e0504a; }
+.theme-light.sd-classic:not(#sd-x) .sd-whp-btn.heal { color: #2c8a4b; }
+.theme-light.sd-classic:not(#sd-x) .sd-whp-btn.damage { color: #c0362f; }
+.sd-classic:not(#sd-x) .sd-whp-btn:hover:not(:disabled) { background: color-mix(in oklab, currentColor 20%, transparent); border-color: currentColor; }
+.sd-classic:not(#sd-x) .sd-whp-btn:disabled { opacity: .45; cursor: default; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) input.sd-whp-input {
+  flex: 1.15 1 0; min-height: 0; width: 100%; height: auto; margin: 0; padding: 0 4px;
+  border: 1px solid var(--sd-border); border-radius: 4px; background: var(--sd-input); color: var(--sd-text);
+  font-family: var(--sd-font-title); font-size: calc(17px * var(--sd-title-scale)); text-align: center; box-shadow: none;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) input.sd-whp-input:focus { border-color: var(--sd-accent); outline: none; box-shadow: 0 0 0 2px var(--sd-accent-soft); }
+
+.sd-classic:not(#sd-x) .sd-stat.sd-stat-conditions { height: auto; min-height: var(--sd-cell-h); width: calc(200px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-hrow-strip > .sd-stat-conditions { flex: 2 1 calc(200px * var(--sd-space)); }
+.sd-classic:not(#sd-x) .sd-wcond { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.sd-classic:not(#sd-x) .sd-wcond-chip {
+  display: inline-flex; align-items: center; gap: 4px; width: auto; height: 22px; margin: 0; padding: 0 8px 0 4px;
+  border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-bg); color: var(--sd-text);
+  font-size: 11.5px; font-weight: 600; text-transform: none; letter-spacing: 0; box-shadow: none; cursor: pointer; max-width: 100%;
+}
+.sd-classic:not(#sd-x) .sd-wcond-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-wcond-chip img { width: 16px; height: 16px; border: none; flex: none; }
+.sd-classic:not(#sd-x) .sd-wcond-chip.conc { border-color: var(--sd-accent); color: var(--sd-accent); padding-left: 7px; }
+.sd-classic:not(#sd-x) .sd-wcond-chip:hover:not(:disabled) { border-color: #e0504a; text-decoration: line-through; }
+.sd-classic:not(#sd-x) .sd-wcond-none { color: var(--sd-muted); font-size: 12px; }
+
+.sd-classic:not(#sd-x) .sd-cv-spend {
+  width: auto; height: 24px; margin: 0 auto; padding: 0 8px; justify-self: center;
+  border: 1px solid var(--sd-border); border-radius: 999px; background: var(--sd-card);
+  color: var(--sd-text); font-family: var(--sd-font-body); font-size: 12px; font-weight: 700; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-cv-spend:hover { border-color: var(--sd-accent); color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-cv-spend.is-out { color: var(--sd-muted); border-style: dashed; }
+.sd-classic:not(#sd-x) .sd-cv-row { cursor: grab; }
+.sd-classic:not(#sd-x) .sd-cv-row.is-dragging { opacity: .35; }
+.sd-classic:not(#sd-x) .sd-cv-marker { height: 3px; margin: -1px 0; border-radius: 2px; background: var(--sd-accent); list-style: none; }
+.sd-classic:not(#sd-x) .sd-cv-reset {
+  display: inline-flex; align-items: center; gap: 5px; width: auto; height: 26px; margin: 0; padding: 0 10px;
+  border: none; background: none; color: var(--sd-muted); font-size: 12px; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-cv-reset:hover { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) :is(.item-controls, .effect-controls) > .sd-row-expand { align-self: center; height: 22px; width: 22px; margin: 0 2px; }
+.sd-classic:not(#sd-x) :is(.item-controls, .effect-controls):has(> .sd-row-expand) { display: flex; align-items: center; justify-content: flex-end; }
+
+/* =====================================================================================================================
+   Default layout (3.1.0): D&D Beyond-like, agreed 28 Nov (see "Custom Sheets - Design.md")
+   ===================================================================================================================== */
+
+/* Header: a third row for effects and resources; the name wraps instead of being cut off. */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header {
+  grid-template-areas:
+    "portrait identity vitals"
+    "abilities abilities abilities"
+    "extra extra extra";
+}
+.sd-classic:not(#sd-x) .sd-hrow-extra { grid-area: extra; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sd-classic:not(#sd-x) .sd-hrow-extra > .sd-widget { flex: 1 1 auto; width: auto; height: auto; min-height: 0; padding: 4px 8px; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .document-name {
+  white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.05;
+  font-size: calc(30px * var(--sd-title-scale));
+}
+
+/* Level up banner */
+.sd-classic:not(#sd-x) .sd-levelup {
+  margin-top: 6px; width: fit-content; padding: 3px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--sd-accent); background: var(--sd-accent); color: var(--sd-accent-text);
+  font-weight: 600; font-size: calc(12px * var(--sd-scale)); line-height: 1.6;
+}
+.sd-classic:not(#sd-x) .sd-levelup:hover { filter: brightness(1.08); }
+
+/* Hit points box: Heal / amount / Damage stacked, then Current / Max / Temp */
+.sd-classic:not(#sd-x) .sd-stat-hpBox { padding: 6px 8px; }
+.sd-classic:not(#sd-x) .sd-hpbox { display: flex; gap: 10px; align-items: stretch; }
+.sd-classic:not(#sd-x) .sd-hpbox-ctl { display: flex; flex-direction: column; gap: 3px; width: 74px; flex: none; }
+.sd-classic:not(#sd-x) .sd-hpbox-btn {
+  height: 20px; padding: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  border-radius: 4px; background: transparent; cursor: pointer; line-height: 1;
+}
+.sd-classic:not(#sd-x) .sd-hpbox-btn.heal { color: var(--sd-hp); border: 1px solid var(--sd-hp); }
+.sd-classic:not(#sd-x) .sd-hpbox-btn.damage { color: #c53131; border: 1px solid #c53131; }
+.sd-classic:not(#sd-x) .sd-hpbox-btn.heal:hover { background: var(--sd-hp); color: #fff; }
+.sd-classic:not(#sd-x) .sd-hpbox-btn.damage:hover { background: #c53131; color: #fff; }
+.sd-classic:not(#sd-x) .sd-hpbox-amt { height: 24px; text-align: center; font-size: 14px; padding: 0; background: var(--sd-input); color: var(--sd-text); border: 1px solid var(--sd-line); border-radius: 4px; }
+.sd-classic:not(#sd-x) .sd-hpbox-right { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; flex: 1; }
+.sd-classic:not(#sd-x) .sd-hpbox-nums { display: flex; align-items: flex-end; gap: 8px; }
+.sd-classic:not(#sd-x) .sd-hpbox-cell { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+.sd-classic:not(#sd-x) .sd-hpbox-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-hpbox-val {
+  width: 52px; height: auto; padding: 0; text-align: center; border: none; background: none; color: var(--sd-text);
+  font-family: var(--sd-font-title); font-size: calc(26px * var(--sd-title-scale)); line-height: 1.1;
+}
+.sd-classic:not(#sd-x) input.sd-hpbox-val:hover, .sd-classic:not(#sd-x) input.sd-hpbox-val:focus { background: var(--sd-input); outline: 1px solid var(--sd-line); border-radius: 4px; }
+.sd-classic:not(#sd-x) .sd-hpbox-cell.temp .sd-hpbox-val { color: var(--sd-muted); font-size: calc(20px * var(--sd-title-scale)); }
+.sd-classic:not(#sd-x) .sd-hpbox-slash { font-size: 22px; color: var(--sd-muted); padding-bottom: 2px; }
+.sd-classic:not(#sd-x) .sd-hpbox-bar { height: 5px; border-radius: 3px; background: color-mix(in oklab, var(--sd-hp) 18%, transparent); overflow: hidden; margin-top: 4px; }
+.sd-classic:not(#sd-x) .sd-hpbox-bar > i { display: block; height: 100%; background: var(--sd-hp); }
+.sd-classic:not(#sd-x) .sd-hpbox.is-down .sd-hpbox-cell.current .sd-hpbox-val { color: #c53131; }
+.sd-classic:not(#sd-x) .sd-hpbox-title { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--sd-muted); text-align: center; margin-top: 2px; }
+
+/* Class resources */
+.sd-classic:not(#sd-x) .sd-wres { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-classic:not(#sd-x) .sd-wres-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--sd-line); border-radius: 999px; background: var(--sd-card); font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-wres-name { font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-wres-pips { display: inline-flex; gap: 3px; }
+.sd-classic:not(#sd-x) .sd-wres-pip { width: 11px; height: 11px; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid var(--sd-accent); background: transparent; cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-wres-pip.on { background: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-wres-step { width: 18px; height: 18px; min-height: 0; padding: 0; line-height: 1; border-radius: 4px; border: 1px solid var(--sd-line); background: none; color: var(--sd-text); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-wres-num { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Ability boxes: score as the big number (personal option) */
+.dnd5e2.sheet.actor.sd-classic.sd-big-score:not(#sd-x) .sd-header .ability-score { grid-template-areas: "label save" "score mod"; }
+.dnd5e2.sheet.actor.sd-classic.sd-big-score:not(#sd-x) .sd-header .ability-score .score {
+  border: none; background: none; min-width: 0; height: auto; padding: 0;
+  font-size: calc(30px * var(--sd-title-scale)); justify-self: start;
+}
+.dnd5e2.sheet.actor.sd-classic.sd-big-score:not(#sd-x) .sd-header .ability-score .mod {
+  grid-area: mod; align-self: end; justify-self: end; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  min-width: calc(34px * var(--sd-space)); height: calc(24px * var(--sd-space)); padding: 0 4px;
+  border: 1.5px solid color-mix(in oklab, var(--sd-accent) 55%, var(--sd-border)); border-radius: 5px; background: var(--sd-bg);
+  font-size: calc(16px * var(--sd-title-scale));
+}
+
+/* Sidebar beside every tab, and the draggable edge */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-body.sd-has-sidebar {
+  display: grid; grid-template-columns: var(--sd-side-w, 250px) 7px minmax(0, 1fr); height: 100%;
+}
+.sd-classic:not(#sd-x) .sd-sidebar { min-width: 0; height: 100%; overflow-y: auto; padding: var(--sd-pad) 0 calc(var(--sd-pad) * 2) var(--sd-pad); }
+.sd-classic:not(#sd-x) .sd-sidebar > .sd-column { display: flex; flex-direction: column; gap: calc(var(--sd-pad) * 1.1); }
+.sd-classic:not(#sd-x) .sd-divider { cursor: col-resize; position: relative; touch-action: none; }
+.sd-classic:not(#sd-x) .sd-divider::after { content: ""; position: absolute; inset: 12px 3px; border-radius: 2px; background: var(--sd-line); transition: background .15s; }
+.sd-classic:not(#sd-x) .sd-divider:hover::after, .sd-classic:not(#sd-x) .sd-divider.dragging::after, .sd-classic:not(#sd-x) .sd-divider:focus-visible::after { background: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sidebar .sd-column-chrome { font-size: 11px; color: var(--sd-muted); text-transform: uppercase; letter-spacing: .06em; padding: 2px 0; }
+.sd-classic:not(#sd-x) .sd-widget.sd-stat-hpBox { width: auto; min-width: 250px; flex: 0 0 auto; height: auto; }
+.sd-classic:not(#sd-x) .sd-hrow-top:has(> .sd-stat-hpBox) { align-self: start; }
+
+/* This turn: Action / Bonus / Reaction pips and movement (top of the Combat block) */
+.sd-classic:not(#sd-x) .sd-turn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 2px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--sd-line); font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-turn-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-turn-pip { display: inline-flex; align-items: center; gap: 5px; width: auto; height: auto; min-height: 0; padding: 2px 8px 2px 4px; border-radius: 999px; border: 1px solid var(--sd-line); background: none; color: var(--sd-text); cursor: pointer; line-height: 1.4; }
+.sd-classic:not(#sd-x) .sd-turn-pip > i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--sd-accent); display: inline-block; }
+.sd-classic:not(#sd-x) .sd-turn-pip.used > i { background: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-turn-pip.used { color: var(--sd-muted); text-decoration: line-through; }
+.sd-classic:not(#sd-x) .sd-turn-move { color: var(--sd-muted); font-variant-numeric: tabular-nums; }
+.sd-classic:not(#sd-x) .sd-turn-move.over { color: #c53131; font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-turn-reset { width: 22px; height: 22px; min-height: 0; padding: 0; margin-left: auto; border: 1px solid var(--sd-line); border-radius: 4px; background: none; color: var(--sd-muted); cursor: pointer; }
+
+/* ---------- Inventory: Add items button and inline containers (3.2.0) ---------- */
+.sd-classic:not(#sd-x) .sd-additems { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.sd-classic:not(#sd-x) .sd-additems button { width: auto; height: auto; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--sd-accent); background: var(--sd-accent); color: var(--sd-accent-text); font-weight: 600; cursor: pointer; }
+/* The container rows replace dnd5e's container tiles. */
+.sd-classic:not(#sd-x) .sd-has-ctns li.container { display: none; }
+.sd-classic:not(#sd-x) .sd-ctns { margin: 4px 0 12px; }
+.sd-classic:not(#sd-x) .sd-ctns-title { margin: 0 0 4px; font-family: var(--sd-font-title); font-size: calc(15px * var(--sd-title-scale)); color: var(--sd-text); border-bottom: 1px solid var(--sd-line); }
+.sd-classic:not(#sd-x) .sd-ctn-root, .sd-classic:not(#sd-x) .sd-ctn-list { list-style: none; margin: 0; padding: 0; }
+.sd-classic:not(#sd-x) .sd-ctn-list { margin-left: 18px; border-left: 2px solid var(--sd-line); padding-left: 6px; }
+.sd-classic:not(#sd-x) .sd-ctn-row, .sd-classic:not(#sd-x) .sd-ctn-item { display: flex; align-items: center; gap: 8px; padding: 4px 4px; border-bottom: 1px solid var(--sd-line); }
+.sd-classic:not(#sd-x) .sd-ctn-row.drop { outline: 2px dashed var(--sd-accent); outline-offset: -2px; }
+.sd-classic:not(#sd-x) .sd-ctn-chev { width: 20px; height: 20px; min-height: 0; padding: 0; border: none; background: none; color: var(--sd-muted); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-ctn-img { width: 26px; height: 26px; border-radius: 4px; border: none; object-fit: cover; flex: none; }
+.sd-classic:not(#sd-x) .sd-ctn-name { flex: 1; min-width: 0; color: var(--sd-text); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-ctn-row .sd-ctn-name { font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-ctn-meta, .sd-classic:not(#sd-x) .sd-ctn-wt, .sd-classic:not(#sd-x) .sd-ctn-qty { color: var(--sd-muted); font-size: calc(12px * var(--sd-scale)); white-space: nowrap; }
+.sd-classic:not(#sd-x) .sd-ctn-meta.over { color: #c53131; font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-ctn-out { width: 22px; height: 22px; min-height: 0; padding: 0; border: 1px solid var(--sd-line); border-radius: 4px; background: none; color: var(--sd-muted); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-ctn-empty { padding: 4px; color: var(--sd-muted); font-style: italic; }
+
+/* ---------- Spells: prepare bar and checkboxes (3.3.0) ---------- */
+.sd-classic:not(#sd-x) .sd-prep-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }
+.sd-classic:not(#sd-x) .sd-prep-count { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--sd-line); background: var(--sd-card); font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-prep-count.full { border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-prep-count.over { border-color: #c53131; color: #c53131; font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-prep-open { margin-left: auto; width: auto; height: auto; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--sd-accent); background: var(--sd-accent); color: var(--sd-accent-text); font-weight: 600; cursor: pointer; }
+.sd-classic:not(#sd-x) .item-name > .sd-prep-box { flex: none; margin: 0 6px 0 0; width: 16px; height: 16px; accent-color: var(--sd-accent); cursor: pointer; }
+.sd-classic:not(#sd-x) .item-name > .sd-prep-box.always { display: inline-grid; place-items: center; color: var(--sd-accent); font-size: 12px; cursor: help; }
+
+/* ---------- NPC statblock view (3.4.0): the 2024 layout in the theme's colours ---------- */
+.sd-classic:not(#sd-x).sd-statmode .sd-root { display: none; }
+.sd-classic:not(#sd-x) .sd-statblock-host { display: none; }
+.sd-classic:not(#sd-x).sd-statmode .sd-statblock-host { display: block; height: 100%; overflow-y: auto; background: var(--sd-bg); }
+.sd-classic:not(#sd-x) .sd-statblock { max-width: 720px; margin: 0 auto; padding: 16px 20px 28px; color: var(--sd-text); font-family: var(--sd-font-body); font-size: calc(14px * var(--sd-scale)); line-height: 1.45; }
+.sd-classic:not(#sd-x) .sd-sb-title { margin: 0; border: none; font-family: var(--sd-font-title); font-size: calc(30px * var(--sd-title-scale)); color: var(--sd-accent); line-height: 1.1; }
+.sd-classic:not(#sd-x) .sd-sb-type { margin: 2px 0 6px; font-style: italic; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-sb-rule { border: none; height: 2px; background: var(--sd-accent); margin: 8px 0; }
+.sd-classic:not(#sd-x) .sd-sb-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; }
+.sd-classic:not(#sd-x) .sd-sb-line { margin: 2px 0; }
+.sd-classic:not(#sd-x) .sd-sb-line strong, .sd-classic:not(#sd-x) .sd-sb-spells strong { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-roll { cursor: pointer; color: inherit; border-bottom: 1px dotted var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-sb-roll:hover { color: var(--sd-accent); border-bottom-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-hpval { width: 46px; height: 22px; padding: 0 4px; text-align: center; background: var(--sd-input); color: var(--sd-text); border: 1px solid var(--sd-line); border-radius: 4px; }
+.sd-classic:not(#sd-x) .sd-sb-temp { color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-sb-abil { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
+.sd-classic:not(#sd-x) .sd-sb-ab { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "n n" "s s" "m v"; text-align: center; gap: 2px; padding: 6px 4px; border-radius: 6px; background: var(--sd-card); border: 1px solid var(--sd-line); }
+.sd-classic:not(#sd-x) .sd-sb-abname { grid-area: n; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-abscore { grid-area: s; font-family: var(--sd-font-title); font-size: calc(20px * var(--sd-title-scale)); line-height: 1.1; }
+.sd-classic:not(#sd-x) .sd-sb-ab .sd-sb-roll { border: none; font-size: 12px; padding: 1px 0; border-radius: 4px; background: var(--sd-bg); }
+.sd-classic:not(#sd-x) .sd-sb-ab .sd-sb-roll.save { grid-area: v; font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-sb-abkey { margin: 0 0 8px; font-size: 11px; color: var(--sd-muted); text-align: right; }
+.sd-classic:not(#sd-x) .sd-sb-lines { margin-bottom: 6px; }
+.sd-classic:not(#sd-x) .sd-sb-section { margin: 14px 0 6px; padding-bottom: 2px; border: none; border-bottom: 1px solid var(--sd-accent); font-family: var(--sd-font-title); font-size: calc(19px * var(--sd-title-scale)); color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-entry { margin: 0 0 8px; }
+.sd-classic:not(#sd-x) .sd-sb-desc p { margin: 0 0 4px; }
+.sd-classic:not(#sd-x) .sd-sb-name { font-weight: 700; font-style: italic; color: var(--sd-text); cursor: pointer; border-bottom: 1px dotted var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-name:hover { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-uses { font-size: 12px; color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .sd-sb-spent { margin-left: 4px; color: #c53131; font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-sb-mini { width: 20px; height: 20px; min-height: 0; padding: 0; margin-left: 4px; border: 1px solid var(--sd-line); border-radius: 4px; background: none; color: var(--sd-text); cursor: pointer; vertical-align: middle; }
+.sd-classic:not(#sd-x) .sd-sb-note { margin: 0 0 6px; color: var(--sd-muted); font-size: 13px; }
+.sd-classic:not(#sd-x) .sd-sb-spells { margin: 0 0 4px; }
+.sd-classic:not(#sd-x) .sd-sb-notes { margin-top: 16px; padding: 6px 10px; border: 1px dashed var(--sd-line); border-radius: 6px; }
+.sd-classic:not(#sd-x) .sd-sb-notes summary { cursor: pointer; color: var(--sd-muted); font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-wcond { margin: 4px 0; }
+
+/* ---------- Statblock additions (3.5.0): portrait, saves and skills lists, loot ---------- */
+.sd-classic:not(#sd-x) .sd-sb-headrow { display: flex; align-items: flex-start; gap: 14px; }
+.sd-classic:not(#sd-x) .sd-sb-titles { flex: 1; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-sb-portrait { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 2px solid var(--sd-accent); background: var(--sd-card); flex: none; }
+.sd-classic:not(#sd-x) .sd-sb-lists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; margin: 6px 0 10px; }
+.sd-classic:not(#sd-x) .sd-sb-list { padding: 6px 10px; border: 1px solid var(--sd-line); border-radius: 6px; background: var(--sd-card); }
+.sd-classic:not(#sd-x) .sd-sb-list.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-content: start; }
+.sd-classic:not(#sd-x) .sd-sb-list h4 { grid-column: 1 / -1; margin: 0 0 4px; border: none; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-li { display: flex; align-items: center; gap: 6px; padding: 1px 0; cursor: pointer; color: var(--sd-muted); font-size: 13px; }
+.sd-classic:not(#sd-x) .sd-sb-li.prof { color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-sb-li i { font-size: 8px; color: var(--sd-accent); width: 10px; }
+.sd-classic:not(#sd-x) .sd-sb-li span { flex: 1; min-width: 0; }
+.sd-classic:not(#sd-x) .sd-sb-li b { font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-sb-li:hover { color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-sb-loot { margin: 14px 0 0; width: 100%; height: 34px; border-radius: 6px; border: 1px solid var(--sd-accent); background: var(--sd-accent); color: var(--sd-accent-text); font-weight: 600; cursor: pointer; }
+
+/* ---------- Module blocks (3.6.0): level, professions, renown, training and charter ---------- */
+.sd-classic:not(#sd-x) .sd-mb { display: flex; flex-direction: column; gap: 6px; font-size: calc(13px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-mb-row { display: flex; align-items: baseline; gap: 8px; }
+.sd-classic:not(#sd-x) .sd-mb-row strong { font-family: var(--sd-font-title); font-size: calc(20px * var(--sd-title-scale)); }
+.sd-classic:not(#sd-x) .sd-mb-sub { color: var(--sd-muted); font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-mb-bar { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--sd-accent) 18%, transparent); overflow: hidden; }
+.sd-classic:not(#sd-x) .sd-mb-bar > i { display: block; height: 100%; background: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-mb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sd-classic:not(#sd-x) .sd-mb-btn { width: auto; height: auto; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--sd-line); background: var(--sd-card); color: var(--sd-text); cursor: pointer; font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-mb-btn:hover { border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-mb-btn[data-primary] { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-mb-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.sd-classic:not(#sd-x) .sd-mb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--sd-line); background: var(--sd-card); font-size: calc(12px * var(--sd-scale)); }
+.sd-classic:not(#sd-x) .sd-mb-list { list-style: none; margin: 0; padding: 0; }
+.sd-classic:not(#sd-x) .sd-mb-list li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--sd-line); }
+.sd-classic:not(#sd-x) .sd-mb-list b.neg { color: #c53131; }
+.sd-classic:not(#sd-x) .sd-mb-charter { display: flex; align-items: center; gap: 10px; }
+.sd-classic:not(#sd-x) .sd-mb-crest { width: 40px; height: 40px; border-radius: 6px; object-fit: contain; border: none; }
+.sd-classic:not(#sd-x) .sd-mb-crest.blank { display: grid; place-items: center; background: var(--crest); color: #f3e7c9; font-size: 20px; }
+.sd-classic:not(#sd-x) .sd-sb-elite { margin: 12px 0 0; width: 100%; height: 30px; border-radius: 6px; border: 1px dashed var(--sd-border); background: transparent; color: var(--sd-muted); cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-sb-elite.on { border-style: solid; border-color: var(--sd-accent); color: var(--sd-text); }
+
+/* =====================================================================================================================
+   Round 2 (3.10.0, "Custom Sheets - Design.md"): words on buttons, the details side panel, roll buttons, Notes.
+   ===================================================================================================================== */
+
+/* Rest and inspiration buttons with their words (pills instead of bare round icons). */
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header :is(.inspiration, .sheet-header-buttons > button).sd-labelled {
+  display: inline-flex; align-items: center; gap: 6px; width: auto; height: 28px; padding: 0 11px; border-radius: 99px;
+  color: var(--sd-text); font: 600 calc(12.5px * var(--sd-scale)) var(--sd-font-body); white-space: nowrap;
+}
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sheet-header-buttons > button.sd-labelled > i { color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration.sd-labelled::before { color: var(--sd-accent); }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .inspiration.sd-labelled[aria-pressed="true"]::before { color: inherit; }
+.dnd5e2.sheet.actor.sd-classic:not(#sd-x) .sd-header .sd-btn-label { font-family: var(--sd-font-body); }
+
+/* Title bar: every button shows its word (Foundry's ⋮ menu excepted). */
+.sd-sheet.sd-classic > .window-header { gap: 4px; }
+.sd-sheet.sd-classic > .window-header > .header-control.sd-labelled,
+.sd-sheet.sd-classic > .window-header > .sd-title-btn {
+  display: inline-flex; align-items: center; gap: 5px; width: auto; min-width: 0; height: 24px; padding: 0 8px; margin: 0;
+  border: 1px solid var(--sd-border); border-radius: 6px; background: var(--sd-card); color: var(--sd-text); flex: none;
+}
+.sd-sheet.sd-classic > .window-header > .header-control.sd-labelled:hover,
+.sd-sheet.sd-classic > .window-header > .sd-title-btn:hover { border-color: var(--sd-accent); }
+.sd-sheet.sd-classic > .window-header > .sd-title-btn.active { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.sd-sheet.sd-classic > .window-header .sd-btn-label {
+  font: 600 12px var(--sd-font-body, "Signika"), sans-serif; letter-spacing: 0; text-transform: none; line-height: 1;
+}
+.sd-sheet.sd-classic > .window-header .sd-mode-label { font: 600 12px var(--sd-font-body, "Signika"), sans-serif; color: var(--sd-text); margin-right: 6px; white-space: nowrap; }
+.sd-sheet.sd-classic.sd-statmode > .window-header > .sd-edit-layout { display: none; }
+
+/* Labelled roll buttons on rows (Attack, Cast, Use, Drink). */
+.sd-classic:not(#sd-x) .sd-use-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: auto; min-width: 52px; height: 24px; padding: 0 10px; margin: 0 4px 0 0;
+  border: 1px solid var(--sd-border); border-radius: 6px; background: var(--sd-card); color: var(--sd-text);
+  font: 600 calc(12px * var(--sd-scale)) var(--sd-font-body); line-height: 1; cursor: pointer; box-shadow: none; white-space: nowrap;
+}
+.sd-classic:not(#sd-x) .sd-use-btn:hover { border-color: var(--sd-accent); color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-use-btn.is-primary { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.sd-classic:not(#sd-x) .sd-use-btn.is-primary:hover { filter: brightness(1.08); color: var(--sd-accent-text); }
+.sd-classic:not(#sd-x) .item-controls:has(.sd-use-btn) { width: auto; display: flex; align-items: center; justify-content: flex-end; }
+.sd-classic:not(#sd-x) .sd-cv-tools .sd-cv-use { margin: 0; }
+/* With the side panel, a name reads as a link to its details. */
+.sd-classic.sd-desc-panel:not(#sd-x) :is(.sd-panel-row .item-name .name, .sd-panel-row .name-stacked, .sd-cv-name) { cursor: pointer; }
+.sd-classic.sd-desc-panel:not(#sd-x) :is(.sd-panel-row .item-name .title, .sd-panel-row .name-stacked .title, .sd-cv-item):hover { color: var(--sd-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* The details side panel. */
+.sd-sheet > .sd-detail {
+  position: absolute; top: 36px; right: 0; bottom: 0; z-index: 40; width: min(360px, 90%);
+  display: flex; flex-direction: column; background: var(--sd-card); color: var(--sd-text); font-family: var(--sd-font-body);
+  border-left: 2px solid var(--sd-accent); box-shadow: -12px 0 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(105%); visibility: hidden; transition: transform 0.18s ease, visibility 0s linear 0.18s;
+}
+.sd-sheet > .sd-detail.open { transform: none; visibility: visible; transition: transform 0.18s ease; }
+.sd-detail .sd-detail-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--sd-header); border-bottom: 1px solid var(--sd-border); }
+.sd-detail .sd-detail-img { width: 40px; height: 40px; border: 0; border-radius: 8px; object-fit: cover; flex: none; }
+.sd-detail .sd-detail-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sd-detail h2 { margin: 0; padding: 0; border: 0; font: 700 calc(19px * var(--sd-title-scale, 1)) var(--sd-font-title); color: var(--sd-text); line-height: 1.15; }
+.sd-detail .sd-detail-sub { color: var(--sd-muted); font-size: 12px; }
+.sd-detail .sd-detail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.45; }
+.sd-detail .sd-detail-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; }
+.sd-detail .sd-detail-facts dt { color: var(--sd-muted); }
+.sd-detail .sd-detail-facts dd { margin: 0; color: var(--sd-text); }
+.sd-detail .sd-detail-props { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; }
+.sd-detail .sd-detail-props li { padding: 1px 8px; border: 1px solid var(--sd-border); border-radius: 99px; font-size: 11.5px; color: var(--sd-muted); }
+.sd-detail .sd-detail-text p { margin: 0 0 0.6em; }
+.sd-detail .sd-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--sd-border); }
+
+/* Notes. */
+.sd-classic:not(#sd-x) .sd-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.sd-classic:not(#sd-x) .sd-note { display: flex; flex-direction: column; gap: 4px; }
+.sd-classic:not(#sd-x) .sd-note-title { font: 700 calc(13px * var(--sd-title-scale, 1)) var(--sd-font-title); color: var(--sd-accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.sd-classic:not(#sd-x) .sd-note textarea { min-height: 220px; resize: vertical; padding: 8px 10px; border: 1px solid var(--sd-border); border-radius: 8px; background: var(--sd-input); color: var(--sd-text); font: 13.5px/1.5 var(--sd-font-body); }
+
+/* Inventory: words beside the coin icons, the carrying bar and attunement. */
+.sd-classic:not(#sd-x) .currency label:has(> i.currency)::after { order: 3; font: 700 11px var(--sd-font-body); color: var(--sd-muted); text-transform: uppercase; margin-left: 2px; }
+.sd-classic:not(#sd-x) .currency label:has(> i.pp)::after { content: "pp"; }
+.sd-classic:not(#sd-x) .currency label:has(> i.gp)::after { content: "gp"; }
+.sd-classic:not(#sd-x) .currency label:has(> i.ep)::after { content: "ep"; }
+.sd-classic:not(#sd-x) .currency label:has(> i.sp)::after { content: "sp"; }
+.sd-classic:not(#sd-x) .currency label:has(> i.cp)::after { content: "cp"; }
+.sd-classic:not(#sd-x) .currency label { display: inline-flex; align-items: center; gap: 3px; }
+.sd-classic:not(#sd-x) .encumbrance .meter .label::before { content: "Carrying"; margin-right: 6px; font-weight: 600; }
+.sd-classic:not(#sd-x) .attunement::before { content: "Attuned"; margin-right: 4px; font: 600 12px var(--sd-font-body); color: var(--sd-muted); }
+.sd-classic:not(#sd-x) .currency [data-action="currency"] { display: inline-flex; align-items: center; gap: 5px; width: auto; }
+.sd-classic:not(#sd-x) .currency .sd-btn-label { font: 600 12px var(--sd-font-body); color: var(--sd-text); }
+
+/* =====================================================================================================================
+   Block settings (3.11.0): Settings menu in Edit layout, folding any time, compact rows, height limits, hidden rows.
+   ===================================================================================================================== */
+.sd-classic:not(#sd-x) .sd-block { position: relative; }
+.sd-classic:not(#sd-x) .sd-block li[hidden], .sd-classic:not(#sd-x) .sd-block .items-section[hidden] { display: none !important; }
+
+/* The Settings button and menu (Edit layout). */
+.sd-classic:not(#sd-x) .sd-bset-wrap { position: relative; margin-left: auto; }
+.sd-classic:not(#sd-x) .sd-bset-btn {
+  display: inline-flex; align-items: center; gap: 5px; width: auto; height: 22px; padding: 0 8px; margin: 0 4px 0 0;
+  border: 1px solid var(--sd-border); border-radius: 6px; background: var(--sd-card); color: var(--sd-text);
+  font: 600 11.5px var(--sd-font-body); line-height: 1; cursor: pointer; box-shadow: none;
+}
+.sd-classic:not(#sd-x) .sd-bset-btn:hover { border-color: var(--sd-accent); }
+.sd-bset-menu.sd-floating {
+  position: fixed; z-index: 200; width: 250px; max-height: 70vh; overflow-y: auto; padding: 8px 10px 10px;
+  background: var(--sd-card); color: var(--sd-text); border: 1px solid var(--sd-border); border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); font: 400 12.5px var(--sd-font-body); text-transform: none; letter-spacing: 0; cursor: default;
+}
+.sd-bset-menu.sd-floating[hidden] { display: none; }
+.sd-bset-menu.sd-floating .sd-bset-title { font: 700 13px var(--sd-font-body); margin-bottom: 2px; }
+.sd-bset-menu.sd-floating h4 { margin: 8px 0 3px; padding: 0; border: 0; font: 700 10.5px var(--sd-font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--sd-muted); }
+.sd-bset-menu.sd-floating label { display: flex; align-items: center; gap: 6px; margin: 2px 0; color: var(--sd-text); font-size: 12.5px; cursor: pointer; }
+.sd-bset-menu.sd-floating input { margin: 0; accent-color: var(--sd-accent); flex: none; }
+.sd-bset-menu.sd-floating .sd-bset-radios { display: flex; flex-direction: column; }
+.sd-bset-menu.sd-floating .sd-bset-reset { display: inline-flex; align-items: center; gap: 5px; width: auto; margin-top: 8px; padding: 2px 8px; height: 24px; border: 1px solid var(--sd-border); border-radius: 6px; background: transparent; color: var(--sd-muted); font: 600 11.5px var(--sd-font-body); }
+
+/* Folding: a small button at the corner of every block; a folded block is just its name. */
+.sd-classic:not(#sd-x) .sd-block > .sd-fold {
+  position: absolute; top: 4px; right: 4px; z-index: 3; width: 22px; height: 22px; padding: 0; margin: 0; display: grid; place-items: center;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--sd-muted); font-size: 11px; opacity: 0; transition: opacity 0.12s; box-shadow: none;
+}
+.sd-classic:not(#sd-x) .sd-block:hover > .sd-fold, .sd-classic:not(#sd-x) .sd-block > .sd-fold:focus-visible { opacity: 1; }
+.sd-classic:not(#sd-x) .sd-block > .sd-fold:hover { border-color: var(--sd-border); background: var(--sd-card); color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-block.sd-collapsed > :not(.sd-fold-title) { display: none !important; }
+.sd-classic:not(#sd-x) .sd-block > .sd-fold-title {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: auto; min-height: 30px; padding: 4px 10px; margin: 0;
+  border: 1px dashed var(--sd-border); border-radius: 8px; background: transparent; color: var(--sd-muted);
+  font: 700 calc(13px * var(--sd-title-scale, 1)) var(--sd-font-title); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; box-shadow: none; cursor: pointer;
+}
+.sd-classic:not(#sd-x) .sd-block > .sd-fold-title:hover { color: var(--sd-text); border-color: var(--sd-accent); }
+
+/* Height limits: the block scrolls inside. */
+.sd-classic:not(#sd-x) .sd-block.sd-limited > .sd-block-body { max-height: var(--sd-block-max); overflow-y: auto; }
+
+/* Compact rows. */
+.sd-classic:not(#sd-x) .sd-block.sd-compact { font-size: 0.9em; }
+.sd-classic:not(#sd-x) .sd-block.sd-compact :is(li.item .item-row, li[data-key], li[data-ability], .sd-cv-row) { min-height: 0; padding-top: 1px; padding-bottom: 1px; }
+.sd-classic:not(#sd-x) .sd-block.sd-compact :is(.item-image, .sd-cv-img img, figure img) { width: 22px; height: 22px; }
+.sd-classic:not(#sd-x) .sd-block.sd-compact .subtitle, .sd-classic:not(#sd-x) .sd-block.sd-compact .sd-cv-sub { display: none; }
+
+.sd-bset-wrap > .sd-bset-menu { display: none; }
+.sd-bset-menu.sd-floating input[type="checkbox"], .sd-bset-menu.sd-floating input[type="radio"] {
+  appearance: auto; -webkit-appearance: auto; width: 14px; height: 14px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--sd-accent);
+}
+.sd-bset-menu.sd-floating input[type="checkbox"]::before, .sd-bset-menu.sd-floating input[type="checkbox"]::after,
+.sd-bset-menu.sd-floating input[type="radio"]::before, .sd-bset-menu.sd-floating input[type="radio"]::after { content: none; display: none; }
+
+/* NPC statblock (3.13.0): labelled roll buttons, Heal / Damage, Roll recharge. */
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0 6px; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btn {
+  display: inline-flex; align-items: center; gap: 5px; width: auto; height: 24px; padding: 0 10px; margin: 0;
+  border: 1px solid var(--sd-border); border-radius: 6px; background: var(--sd-card); color: var(--sd-text);
+  font: 600 12px var(--sd-font-body); line-height: 1; cursor: pointer; box-shadow: none; white-space: nowrap; font-style: normal;
+}
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btn:hover { border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btn.primary { background: var(--sd-accent); border-color: var(--sd-accent); color: var(--sd-accent-text); }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btn.heal { color: var(--sd-hp, #3aa35b); border-color: var(--sd-hp, #3aa35b); }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-btn.dmg { color: var(--sd-accent); border-color: var(--sd-accent); }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-hpadj { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px; vertical-align: middle; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-hpamt { width: 48px; height: 24px; text-align: center; background: var(--sd-input); color: var(--sd-text); border: 1px solid var(--sd-border); border-radius: 6px; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-uses .sd-sb-btn { margin-left: 4px; vertical-align: middle; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-name { cursor: pointer; }
+.sd-classic:not(#sd-x) .sd-statblock .sd-sb-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* dnd5e's formula switches (λ) do nothing outside edit mode: hide them there. */
+.sd-classic:not(#sd-x) formula-input[disabled] > button, .sd-classic:not(#sd-x) formula-input > button[disabled] { display: none; }
