@@ -199,11 +199,13 @@ async function giveItems(actor, lines) {
   for (const [n, l] of lines.entries()) {
     const src = srcs[n];
     if (!src) { ids.push(null); continue; }
-    const stack = actor.items.find((i) => i.name === src.name && i.type === src.type && !i.system.container && i.getFlag(MOD, "source") === l.uuid);
+    // A container id from the compendium points at nothing on this actor: only a real bag on the sheet stops stacking.
+    const stack = actor.items.find((i) => i.name === src.name && i.type === src.type && !actor.items.has(i.system.container) && i.getFlag(MOD, "source") === l.uuid);
     if (stack) { await stack.update({ "system.quantity": (Number(stack.system.quantity) || 1) + l.qty }); ids.push(stack.id); continue; }
     const data = src.toObject();
     delete data._id;
     data.system.quantity = l.qty;
+    data.system.container = null; // the compendium's bag isn't on this sheet
     foundry.utils.setProperty(data, `flags.${MOD}.source`, l.uuid);
     foundry.utils.setProperty(data, "_stats.compendiumSource", l.uuid);
     const [made] = await actor.createEmbeddedDocuments("Item", [data]);
