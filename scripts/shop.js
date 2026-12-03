@@ -60,8 +60,10 @@ async function catalog() {
     && !p.collection.startsWith("world.owned-") && !p.collection.includes("porter-pilot"))
     .sort((a, b) => (a.collection.startsWith("dnd5e.") ? 1 : 0) - (b.collection.startsWith("dnd5e.") ? 1 : 0));
   const seen = new Map();
-  for (const p of packs) {
-    const idx = await p.getIndex({ fields: ["type", "img", "system.type.value", "system.rarity", "system.price", "system.weight"] });
+  // All packs' indexes at once, then read in that order (a book's copy still wins over the SRD's).
+  const indexes = await Promise.all(packs.map((p) => p.getIndex({ fields: ["type", "img", "system.type.value", "system.rarity", "system.price", "system.weight"] })));
+  for (const [n, p] of packs.entries()) {
+    const idx = indexes[n];
     for (const e of idx) {
       if (!PHYSICAL.includes(e.type)) continue;
       const key = e.name.toLowerCase();
@@ -192,8 +194,10 @@ function requestHTML(name, lines, totalCp, note, result = "") {
 
 async function giveItems(actor, lines) {
   const ids = [];
-  for (const l of lines) {
-    const src = await fromUuid(l.uuid).catch(() => null);
+  // Every line's item at once; stacking onto the sheet stays line by line, as before.
+  const srcs = await Promise.all(lines.map((l) => fromUuid(l.uuid).catch(() => null)));
+  for (const [n, l] of lines.entries()) {
+    const src = srcs[n];
     if (!src) { ids.push(null); continue; }
     const stack = actor.items.find((i) => i.name === src.name && i.type === src.type && !i.system.container && i.getFlag(MOD, "source") === l.uuid);
     if (stack) { await stack.update({ "system.quantity": (Number(stack.system.quantity) || 1) + l.qty }); ids.push(stack.id); continue; }

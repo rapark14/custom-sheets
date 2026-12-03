@@ -2,7 +2,7 @@
   "id": "custom-sheets",
   "title": "Custom Sheets",
   "description": "Character and NPC sheets for dnd5e that each player arranges for themselves: a D&D Beyond-like default, many themes (light and dark), custom colours and fonts. Built on dnd5e's own sheets, so rolls, drag and drop, Paper Doll and pop-out windows keep working. Replaces Stormdagger: Classic Sheets (settings and layouts carry over).",
-  "version": "3.13.1",
+  "version": "3.13.2",
   "authors": [
     {
       "name": "Ryan"
