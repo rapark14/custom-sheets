@@ -576,11 +576,14 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", async () => {
+  // Theme first: the steps below wait on the server and on other modules, and a sheet opened before the theme is
+  // written has no background. It is written again after them, in case the migration changed this player's look.
+  try { writeAllStyles(); } catch (e) { console.error(`${MOD} | couldn't write the sheet theme`, e); }
   await migrateFromStormdagger().catch(e => console.error(`${MOD} | migration from ${OLD_MOD}`, e));
   await adoptRound2Layouts().catch(e => console.error(`${MOD} | new default layout`, e));
   await loadBuilderPrep();
   await loadModuleBlocks();
-  writeAllStyles();
+  try { writeAllStyles(); } catch (e) { console.error(`${MOD} | couldn't write the sheet theme`, e); }
   game.modules.get(MOD).api = { configure: () => new ClassicSheetsConfig().render(true), refresh: refreshAll, resetLayout,
     /** This user's sheet theme as CSS variables (--sd-bg, --sd-card, --sd-accent…); hook "custom-sheets.theme" on change. */
     themeVars: () => themeVars(activeTheme()), themeOn: () => classicOn(),

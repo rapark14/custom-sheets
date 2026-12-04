@@ -6,6 +6,33 @@
    the --sd-* variables written by scripts/theme.js.
    ===================================================================== */
 
+/* ---------- 0. Fallback theme ----------
+   The player's look is written into a <style id="sd-classic-theme"> by scripts/sheets.js. Until that exists (early in
+   loading, or if something on a player's client stops it being written) every var(--sd-*) would be empty and the
+   sheet see-through. These are the default look (D&D Beyond dark, theme.js defaultTheme); :where() keeps their
+   specificity at zero so the real theme always wins. */
+:where(.sd-classic) {
+  --sd-bg: #10151b;
+  --sd-card: #1a2129;
+  --sd-header: #202833;
+  --sd-text: #e9edf1;
+  --sd-muted: #9aa5b1;
+  --sd-accent: #e2463e;
+  --sd-accent-text: #ffffff;
+  --sd-border: #2e3946;
+  --sd-input: #0c1015;
+  --sd-hp: #3aa35b;
+  --sd-hd: #a1463b;
+  --sd-texture: linear-gradient(transparent, transparent);
+  --sd-font-body: "Roboto", sans-serif;
+  --sd-font-title: "Roboto Condensed", serif;
+  --sd-scale: 1;
+  --sd-title-scale: 1;
+  --sd-space: 1;
+  --sd-portrait: 96px;
+  --sd-portrait-radius: 12px;
+}
+
 /* ---------- 1. Map the theme onto dnd5e's own variables ---------- */
 .dnd5e2.sheet.actor.sd-classic:not(#sd-x) {
   --sd-gap: calc(10px * var(--sd-space));
