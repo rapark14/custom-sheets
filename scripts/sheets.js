@@ -20,7 +20,7 @@ import { renderStatblock } from "./statblock.js";
 import { registerLoot } from "./loot.js";
 import { renderModuleBlock, loadModuleBlocks, MODULE_BLOCK_IDS } from "./module-blocks.js";
 import { renderCombatView } from "./combat-view.js";
-import { renderHeaderWidget } from "./header-widgets.js";
+import { renderHeaderWidget, renderSenses } from "./header-widgets.js";
 import { applyDescriptionMode, DESC_MODES, DEFAULT_DESC_MODE, rowDocument } from "./descriptions.js";
 import { openDetails, refreshDetails, closeDetails } from "./details-panel.js";
 import { applyBlockOptions, settingsButton } from "./block-options.js";
@@ -199,6 +199,41 @@ function levelUpBanner(actor) {
   b.innerHTML = `<i class="fa-solid fa-arrow-up-right-dots" inert></i> Level ${level + 1} ready: level up`;
   b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); cbMod.api?.open?.(actor, "levelup"); });
   return b;
+}
+
+/** The D&D Beyond frame spells some labels out (Strength, Walking / Speed) and leaves out what other boxes show. */
+function finishDdbFrame(app, ddb) {
+  const el = app.element;
+  el.classList.toggle("sd-editmode", !!app.isEditMode);
+  if (!ddb) return;
+  for (const box of el.querySelectorAll(".sd-root .ability-score[data-ability]")) {
+    const label = box.querySelector(".label");
+    if (label) label.dataset.full = game.i18n.localize(CONFIG.DND5E.abilities[box.dataset.ability]?.label ?? box.dataset.ability);
+  }
+  const relabel = (key, text) => { const l = el.querySelector(`.sd-stat-${key} > .sd-stat-label`); if (l) l.textContent = text; };
+  relabel("speed", el.querySelector(".sd-stat-speed .sd-wv")?.dataset.moving ?? "Walking");
+  relabel("ac", "Armor");
+  relabel("inspiration", "Heroic");
+  relabel("conditions", "Conditions");
+  // Senses and defenses have boxes of their own; dnd5e's groups for them come back while editing (they hold the gears).
+  const elsewhere = ".fa-eye, .fa-shield-halved, .fa-shield, .fa-heart-crack, dnd5e-icon[src*='rosa-shield']";
+  for (const g of el.querySelectorAll(".sd-block-traits .pills-group")) g.classList.toggle("sd-shown-elsewhere", !!g.querySelector(":scope > h3")?.querySelector(elsewhere));
+  const skills = el.querySelector(".sd-block-skills .skills");
+  if (skills && !skills.querySelector(".sd-skill-head")) {
+    const head = document.createElement("div");
+    head.className = "sd-skill-head";
+    head.innerHTML = "<span>Prof</span><span>Mod</span><span>Skill</span><span>Bonus</span>";
+    skills.querySelector("ul")?.before(head);
+  }
+}
+
+/** Width a sheet needs to show the D&D Beyond layout side by side; narrower windows stack it. */
+const DDB_SIZE = { width: 1180, height: 900 };
+/** The first time someone opens a sheet in the D&D Beyond layout, make the window wide enough. After that their own size stands. */
+function widenOnce(app) {
+  if (game.user.getFlag(MOD, "ddbSized") || (app.position.width ?? 0) >= 1040) return;
+  app.setPosition({ width: Math.min(DDB_SIZE.width, window.innerWidth - 40), height: Math.min(DDB_SIZE.height, window.innerHeight - 40), left: undefined, top: undefined });
+  game.user.setFlag(MOD, "ddbSized", true).catch(() => {});
 }
 
 /* ------------------------------------------------------------------ */
@@ -381,7 +416,9 @@ function makeClassicSheet(Base, type) {
       const descMode = descriptionMode();
       // Open on the tab this person last used on this character.
       if (this._sd.activeTab === undefined || this._sd.activeTab === null) this._sd.activeTab = game.user.getFlag(MOD, `lastTab.${actor.id}`) ?? null;
-      applyLayout(el, type, this._sd, userLayout(type), {
+      const layout = userLayout(type), ddb = layout.frame === "ddb";
+      applyLayout(el, type, this._sd, layout, {
+        species: () => actor.system.details?.race?.name ?? "",
         renderBanner: () => (type === "character" ? levelUpBanner(actor) : null),
         canMakeDefault: game.user.isGM,
         canArrange: false,
@@ -395,11 +432,12 @@ function makeClassicSheet(Base, type) {
         renderBlock: (id) => {
           if (MODULE_BLOCK_IDS.includes(id)) return renderModuleBlock(actor, id);
           if (id === "notes") return renderNotes(actor, this.isEditable);
+          if (id === "senses") return renderSenses(actor);
           if (id !== "actions") return null;
           const wrap = document.createElement("div");
           wrap.className = "sd-cv-wrap";
           wrap.append(renderTurnBar(actor, this.isEditable), renderCombatView({
-            actor, descMode,
+            actor, descMode, ddb,
             view: (this._sdCombat ??= {}),
             hidden: hiddenActions(actor),
             editMode: !!(this.isEditable && this.isEditMode),
@@ -409,7 +447,7 @@ function makeClassicSheet(Base, type) {
           }));
           return wrap;
         },
-        renderWidget: (key) => renderHeaderWidget(actor, key, { editable: this.isEditable }),
+        renderWidget: (key) => renderHeaderWidget(actor, key, { editable: this.isEditable, frame: layout.frame }),
         onChange: (layout) => { storeLayout(type, layout); rerender(type); },
         onTab: (id) => { showTab(this._sd, id); this._sdSyncCreate(); rememberTab(actor, id); },
         onArrange: (on2) => { this._sd.arrange = on2; this._sdApply(); },
@@ -418,6 +456,8 @@ function makeClassicSheet(Base, type) {
       });
       applyDescriptionMode(this._sd.root, descMode, (this._sdDesc ??= {}), Object.values(this._sd.pieces.blocks));
       sortSkills(this._sd.pieces.blocks.skills);
+      finishDdbFrame(this, ddb);
+      if (ddb) widenOnce(this);
       this._sdInventory();
       if (type === "character") enhanceSpells(this.document, this._sd.pieces.blocks.spells, this.isEditable);
       if (type === "npc") this._sdStatblock();

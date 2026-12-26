@@ -25,11 +25,16 @@ async function copyUserFlags(user) {
   const old = user.flags?.[OLD_MOD];
   if (isEmpty(old)) return false;
   const mine = user.flags?.[MOD] ?? {};
+  // Once per person: an empty slot later on means they (or the new default layout) cleared it.
+  if (mine.copiedOld) return false;
   const add = {};
-  for (const [k, v] of Object.entries(old)) if (isEmpty(mine[k]) && !isEmpty(v)) add[`flags.${MOD}.${k}`] = v;
-  if (!Object.keys(add).length) return false;
-  await user.update(add);
-  return true;
+  for (const [k, v] of Object.entries(old)) {
+    if (k === "layouts" && !isEmpty(mine.layoutsOld)) continue;
+    if (isEmpty(mine[k]) && !isEmpty(v)) add[`flags.${MOD}.${k}`] = v;
+  }
+  const copied = Object.keys(add).length > 0;
+  await user.update({ ...add, [`flags.${MOD}.copiedOld`]: true });
+  return copied;
 }
 
 export async function migrateFromStormdagger() {

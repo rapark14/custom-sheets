@@ -52,6 +52,8 @@ export const HEADER_WIDGETS = {
     initiative: { label: "Initiative" },
     speed: { label: "Speed" },
     proficiency: { label: "Proficiency" },
+    inspiration: { label: "Inspiration", piece: "inspiration" },
+    defenses: { label: "Defenses", medium: true },
     spellDc: { label: "Spell save DC" },
     spellAttack: { label: "Spell attack" },
     passivePerception: { label: "Passive perception" },
@@ -101,6 +103,7 @@ export const BLOCKS = {
     deathSaves: { label: "Death saves", title: "Death Saves", icon: "fa-solid fa-skull", sources: [{ sel: ".sheet-body .sidebar .card .death-tray .death-saves", wrap: ["sidebar", "card", "death-tray open"] }] },
     exhaustion: { label: "Exhaustion", title: true, icon: "fa-solid fa-face-tired", sources: [{ sel: ".sheet-body .sidebar .card .stats .top > .pips", wrap: ["sidebar", "card", "stats", "top"] }] },
     saves: { label: "Saving throws", icon: "fa-solid fa-shield-heart", sources: [{ sel: '.tab[data-tab="details"] filigree-box.saves', wrap: ["tab-body", "tab active @data-tab=details"] }] },
+    senses: { label: "Passive senses", title: "Senses", icon: "fa-solid fa-eye", custom: true, sources: [] },
     skills: { label: "Skills", icon: "fa-solid fa-list-check", sources: [{ sel: '.tab[data-tab="details"] filigree-box.skills', wrap: ["tab-body", "tab active @data-tab=details"] }] },
     tools: { label: "Tools", icon: "fa-solid fa-hammer", sources: [{ sel: '.tab[data-tab="details"] filigree-box.tools', wrap: ["tab-body", "tab active @data-tab=details"] }] },
     traits: { label: "Senses & proficiencies", icon: "fa-solid fa-eye", sources: [{ sel: '.tab[data-tab="details"] .right > .pills-group', wrap: ["tab-body", "tab active @data-tab=details", "right"] }] },
@@ -149,6 +152,18 @@ const page = (id, label, icon, ...columns) => ({ id, label, icon, columns });
  * pixels and is changed by dragging its edge.
  */
 export const SIDEBAR_WIDTH = { min: 170, max: 460, start: 250 };
+/** The sidebar can have two columns (the D&D Beyond layout: saves and senses, then skills). */
+export const MAX_SIDEBAR_COLUMNS = 2;
+export const sidebarWidth = (width, columns = 1) => {
+  const n = columns > 1 ? 1.6 : 1;
+  return Math.round(Math.min(SIDEBAR_WIDTH.max * n, Math.max(SIDEBAR_WIDTH.min * n, Number(width) || SIDEBAR_WIDTH.start * n)));
+};
+/**
+ * Frames: how the sheet is put together around the blocks. "classic" has the header rows and tab bar across the top;
+ * "ddb" follows D&D Beyond's page (abilities and hit points across the top; saves and skills in two side columns; the
+ * "extra" header row and the tab bar sit over the main panel). Its look is in styles/ddb.css.
+ */
+export const FRAMES = ["classic", "ddb"];
 export const DEFAULT_LAYOUTS = {
   character: {
     sidebar: { width: SIDEBAR_WIDTH.start, blocks: ["saves", "traits", "skills", "tools"] },
@@ -181,6 +196,21 @@ export const DEFAULT_LAYOUTS = {
 const SIDE = () => ({ width: SIDEBAR_WIDTH.start, blocks: ["saves", "traits", "skills", "tools"] });
 const V = 6;   // LAYOUT_VERSION (declared further down)
 export const STARTERS = {
+  ddb: { label: "D&D Beyond", hint: "Laid out like a D&D Beyond character sheet: saves, senses and proficiencies on the left, skills beside them, then Actions, Spells, Inventory, Features & Traits, Background, Notes and Extras. Best in a wide window.", layout: () => ({
+    version: V,
+    frame: "ddb",
+    sidebar: { width: 470, columns: [col(1, "saves", "senses", "traits", "tools"), col(1, "skills")] },
+    header: { top: [], strip: ["abilities", "proficiency", "speed", "inspiration", "hpBox"], extra: ["initiative", "ac", "defenses", "conditions"] },
+    tabs: [
+      page("actions", "Actions", "fa-solid fa-hand-fist", col(1, "actions")),
+      page("spells", "Spells", "fa-solid fa-book", col(1, "spells")),
+      page("inventory", "Inventory", "fa-solid fa-sack", col(1, "inventory")),
+      page("features", "Features & Traits", "fa-solid fa-list", col(1, "features", "effects")),
+      page("bio", "Background", "fa-solid fa-feather", col(1, "biography", "origin", "experience", "specialTraits")),
+      page("notes", "Notes", "fa-solid fa-note-sticky", col(1, "notes")),
+      page("campaign", "Extras", "fa-solid fa-compass", col(1, "hitDice", "deathSaves", "exhaustion", "levelUp", "charter", "bastion"), col(1, "renown", "professions"))
+    ]
+  }) },
   classic: { label: "Classic", hint: "The default: Actions, Spells, Inventory, Features & traits, Background, Notes and Campaign.", layout: () => ({ ...DEFAULT_LAYOUTS.character, version: V }) },
   martial: { label: "Martial", hint: "Attacks first, with hit dice and resources beside them. Spells sit under Features, for the odd spell from a feat or species.", layout: () => ({
     version: V,
@@ -253,10 +283,11 @@ export function normalizeLayout(type, saved) {
   // The sidebar sits beside every tab. A block in it is taken off the tabs (each block exists once on the sheet).
   // Layouts saved before version 4 have no sidebar and keep their own arrangement.
   const sideSrc = src.sidebar && typeof src.sidebar === "object" ? src.sidebar : (src === base ? base.sidebar : null);
-  const sideList = Array.isArray(sideSrc?.blocks) ? sideSrc.blocks : Array.isArray(sideSrc?.columns?.[0]?.blocks) ? sideSrc.columns[0].blocks : [];
-  const sideBlocks = sideList.filter((b) => catalog[b] && !used.has(b) && used.add(b));
-  const sideWidth = Math.round(Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min, Number(sideSrc?.width) || SIDEBAR_WIDTH.start)));
-  const sidebar = { id: "sidebar", label: "Sidebar", icon: "fa-solid fa-table-columns", width: sideWidth, columns: [{ width: 1, blocks: sideBlocks }] };
+  const sideLists = Array.isArray(sideSrc?.blocks) ? [sideSrc.blocks]
+    : Array.isArray(sideSrc?.columns) && sideSrc.columns.length ? sideSrc.columns.slice(0, MAX_SIDEBAR_COLUMNS).map((c) => (Array.isArray(c?.blocks) ? c.blocks : [])) : [[]];
+  const sideColumns = sideLists.map((list) => ({ width: 1, blocks: list.filter((b) => catalog[b] && !used.has(b) && used.add(b)) }));
+  const sideBlocks = sideColumns.flatMap((c) => c.blocks);
+  const sidebar = { id: "sidebar", label: "Sidebar", icon: "fa-solid fa-table-columns", width: sidebarWidth(sideSrc?.width, sideColumns.length), columns: sideColumns };
   for (const [i, t] of src.tabs.entries()) {
     if (!t || typeof t !== "object") continue;
     const seen = new Set();
@@ -300,7 +331,7 @@ export function normalizeLayout(type, saved) {
       if (i >= 0) { header[r].splice(i + 1, 0, "hpAdjust"); header.unused = header.unused.filter((w) => w !== "hpAdjust"); break; }
     }
   }
-  return { version: LAYOUT_VERSION, sidebar, tabs, hidden, header };
+  return { version: LAYOUT_VERSION, frame: FRAMES.includes(src.frame) ? src.frame : "classic", sidebar, tabs, hidden, header };
 }
 
 export function newTab(label = "New tab") {

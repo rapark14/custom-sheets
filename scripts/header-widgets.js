@@ -96,7 +96,7 @@ function hpAdjust(actor, editable) {
  * Hit points the D&D Beyond way: Heal / amount / Damage stacked on the left, then Current, Max and Temp, with the
  * title underneath. Current and Temp can be typed into directly. Damage takes temporary hit points first.
  */
-function hpBox(actor, editable) {
+function hpBox(actor, editable, deathSaves = null) {
   const hp = actor.system.attributes.hp;
   const box = h("div", "sd-hpbox");
   const ctl = h("div", "sd-hpbox-ctl");
@@ -144,7 +144,11 @@ function hpBox(actor, editable) {
   fill.style.width = `${pct}%`;
   bar.append(fill);
   const right = h("div", "sd-hpbox-right");
-  right.append(nums, bar, h("div", "sd-hpbox-title", { text: "Hit points" }));
+  // At 0 hit points D&D Beyond swaps the numbers for the death saves; Heal still brings the character back.
+  if (deathSaves && (Number(hp.value) || 0) <= 0) {
+    right.append(deathSaves, h("div", "sd-hpbox-title", { text: "Death saves" }));
+    box.classList.add("is-dying");
+  } else right.append(nums, bar, h("div", "sd-hpbox-title", { text: "Hit points" }));
   box.classList.toggle("is-down", (Number(hp.value) || 0) <= 0);
   box.append(ctl, right);
   return box;
@@ -215,13 +219,62 @@ function conditions(actor, editable) {
   return wrap;
 }
 
+/** Damage resistances, immunities and vulnerabilities, and condition immunities, as D&D Beyond's Defenses box. */
+export function defenses(actor) {
+  const t = actor.system.traits ?? {};
+  const names = (trait, config) => {
+    const out = [...(trait?.value ?? [])].map((k) => { const c = config?.[k]; return typeof c === "string" ? c : c?.label ?? c?.name ?? k; });
+    for (const c of String(trait?.custom ?? "").split(";")) if (c.trim()) out.push(c.trim());
+    return out.map((s) => game.i18n?.localize?.(s) ?? s);
+  };
+  const D = CONFIG.DND5E ?? {};
+  const rows = [
+    ["Resistances", "fa-solid fa-shield-halved", names(t.dr, D.damageTypes)],
+    ["Immunities", "fa-solid fa-shield", [...names(t.di, D.damageTypes), ...names(t.ci, D.conditionTypes)]],
+    ["Vulnerabilities", "fa-solid fa-heart-crack", names(t.dv, D.damageTypes)]
+  ].filter(([, , list]) => list.length);
+  const wrap = h("div", "sd-wdef");
+  for (const [label, ico, list] of rows) {
+    const line = h("div", "sd-wdef-line", { "data-tooltip": `${label}: ${list.join(", ")}` });
+    line.append(h("i", ico, { inert: true }), h("span", null, { text: list.join(", ") }));
+    wrap.append(line);
+  }
+  if (!rows.length) wrap.append(h("span", "sd-wcond-none", { text: "None" }));
+  return wrap;
+}
+
+/** The Senses block: the three passive scores in boxes, then the special senses in words. */
+export function renderSenses(actor) {
+  const sys = actor.system;
+  const wrap = h("div", "sd-senses");
+  const list = h("ul", "sd-senses-list");
+  for (const [key, label] of [["prc", "Perception"], ["inv", "Investigation"], ["ins", "Insight"]]) {
+    const sk = sys.skills?.[key];
+    if (!sk) continue;
+    const ab = CONFIG.DND5E?.abilities?.[sk.ability]?.abbreviation ?? sk.ability ?? "";
+    const li = h("li", null);
+    li.append(h("span", "sd-senses-num", { text: String(sk.passive ?? "") }), h("span", "sd-senses-lbl", { text: `Passive ${ab} (${label})` }));
+    list.append(li);
+  }
+  wrap.append(list);
+  const s = sys.attributes?.senses ?? {};
+  const ranges = s.ranges ?? s;
+  const named = Object.keys(CONFIG.DND5E?.senses ?? {}).filter((k) => num(ranges[k]) > 0)
+    .map((k) => { const c = CONFIG.DND5E.senses[k]; return `${game.i18n.localize(typeof c === "string" ? c : c.label)} ${ranges[k]} ${s.units ?? "ft"}.`; });
+  for (const c of String(s.special ?? "").split(";")) if (c.trim()) named.push(c.trim());
+  wrap.append(h("p", "sd-senses-extra", { text: named.join(", ") || "No special senses" }));
+  return wrap;
+}
+
+const MOVING = { walk: "Walking", fly: "Flying", swim: "Swimming", climb: "Climbing", burrow: "Burrowing" };
+
 /**
  * @param {Actor} actor
  * @param {string} key      Header widget id from blocks.js HEADER_WIDGETS.
  * @param {object} opts     { editable }
  * @returns {HTMLElement|null}  null when this actor has nothing to show for the widget.
  */
-export function renderHeaderWidget(actor, key, { editable = actor?.isOwner } = {}) {
+export function renderHeaderWidget(actor, key, { editable = actor?.isOwner, frame = "classic" } = {}) {
   const sys = actor?.system;
   if (!sys) return null;
   const attr = sys.attributes ?? {};
@@ -231,7 +284,9 @@ export function renderHeaderWidget(actor, key, { editable = actor?.isOwner } = {
     case "conditions":
       return conditions(actor, editable);
     case "hpBox":
-      return attr.hp ? hpBox(actor, editable) : null;
+      return attr.hp ? hpBox(actor, editable, frame === "ddb" && attr.death ? renderHeaderWidget(actor, "deathSaves", { editable }) : null) : null;
+    case "defenses":
+      return sys.traits ? defenses(actor) : null;
     case "resources":
       return resources(actor, editable);
     case "initiative": {
@@ -248,6 +303,7 @@ export function renderHeaderWidget(actor, key, { editable = actor?.isOwner } = {
       const main = keys.includes("walk") ? "walk" : keys[0];
       const others = keys.filter((k) => k !== main).map((k) => `${k} ${speeds[k]}`).join(", ");
       const el = value(String(speeds[main]), { note: units });
+      el.dataset.moving = MOVING[main];
       if (others) el.dataset.tooltip = `${main} ${speeds[main]} ${units}, ${others} ${units}`;
       if (others) el.append(h("span", "sd-wv-extra", { text: others }));
       return el;

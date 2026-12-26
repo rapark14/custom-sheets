@@ -5,7 +5,7 @@
  * structure and puts them into the Classic header and the user's tabs and columns. Pieces that dnd5e did not
  * re-render this time (partial renders) stay where they already are.
  */
-import { BLOCKS, HEADER_SLOTS, HEADER_WIDGETS, HEADER_ROWS, MAX_COLUMNS, TAB_ICONS, SIDEBAR_WIDTH, normalizeLayout, normalizeHeader, newTab } from "./blocks.js";
+import { BLOCKS, HEADER_SLOTS, HEADER_WIDGETS, HEADER_ROWS, MAX_COLUMNS, MAX_SIDEBAR_COLUMNS, TAB_ICONS, sidebarWidth, normalizeLayout, normalizeHeader, newTab } from "./blocks.js";
 
 const MIME = "application/x-sd-block";
 const MIME_FROM = "application/x-sd-from";
@@ -106,9 +106,16 @@ function buildHeader(header, type, state, layout, cb) {
 
   const identity = h("div", "sd-identity");
   const meta = h("div", "sd-meta-row");
+  if (layout.frame === "ddb") {
+    const species = cb.species?.();
+    if (species) meta.append(h("span", "sd-species", { text: species }));
+  }
   meta.append(slot("subtitle"));
   const actions = h("div", "sd-actions");
-  actions.append(slot("inspiration"), slot("rests"), slot("proficiency"));
+  // Inspiration sits beside the rest buttons unless the person has placed it in a header row.
+  const placed = HEADER_ROWS.flatMap((r) => layout.header[r]);
+  if (!placed.includes("inspiration")) actions.append(slot("inspiration"));
+  actions.append(slot("rests"), slot("proficiency"));
   identity.append(slot("name"), meta, actions);
   const banner = cb.renderBanner?.();
   if (banner) identity.append(banner);
@@ -133,6 +140,7 @@ function buildHeader(header, type, state, layout, cb) {
   header.replaceChildren(slot("portrait"), identity, rows.top, rows.strip, rows.extra);
   header.dataset.type = type;
   header.classList.toggle("sd-header-arranging", state.arrange);
+  return rows;
 }
 
 /** One header stat cell. dnd5e's own pieces are moved in; module widgets come from `cb.renderWidget`. */
@@ -246,8 +254,11 @@ export function applyLayout(form, type, state, layoutIn, cb = {}) {
   }
 
   // 2. Header.
-  const [header, nav, body, tray] = root.children;
-  buildHeader(header, type, state, layout, cb);
+  const ddb = layout.frame === "ddb";
+  form.classList.toggle("sd-ddb", ddb);
+  const header = root.querySelector(":scope > .sd-header"), body = root.querySelector(":scope > .sd-body"), tray = root.querySelector(":scope > .sd-tray");
+  const nav = root.querySelector(".sd-tabs");   // inside the main panel in the "ddb" frame
+  const rows = buildHeader(header, type, state, layout, cb);
 
   // Keep each page's scroll position across re-renders (e.g. after changing an item's quantity).
   state.scroll ??= {};
@@ -301,32 +312,58 @@ export function applyLayout(form, type, state, layoutIn, cb = {}) {
   }
   // The sidebar: one column beside every tab (saves, skills...), resized by dragging its edge.
   const side = layout.sidebar;
-  const sideIds = side.columns[0].blocks.filter((id) => state.arrange || hasContent(id));
-  if (sideIds.length || state.arrange) {
-    const sideEl = h("aside", "sd-sidebar", { "data-sd-tab": "sidebar" });
-    const colEl = h("div", "sd-column", { "data-col": 0 });
-    for (const id of sideIds) {
-      const def = BLOCKS[type][id];
-      const block = h("section", `sd-block sd-block-${id}`, { "data-sd-block": id, "data-sd-label": def.label });
-      if (state.arrange) block.append(arrangeChrome(def, id, layout, side, cb));
-      else if (def.title) block.append(blockTitle(def));
-      block.append(h("div", "sd-block-body"));
-      colEl.append(block);
+  const sideCols = side.columns.map((c, ci) => ({ ci, ids: c.blocks.filter((id) => state.arrange || hasContent(id)) })).filter((c) => state.arrange || c.ids.length);
+  // The main panel: the pages, and in the "ddb" frame the "extra" header row and the tab bar above them.
+  let mainEl = main;
+  if (ddb) {
+    const head = h("div", `sd-header sd-mainhead ${state.arrange ? "sd-header-arranging" : ""}`);
+    head.append(rows.extra);
+    head.hidden = rows.extra.classList.contains("is-empty");
+    const panel = h("div", "sd-panelbox");
+    panel.append(nav, main);
+    mainEl = h("div", "sd-mainwrap");
+    mainEl.append(head, panel);
+  } else if (nav.parentElement !== root) root.insertBefore(nav, body);
+  if (sideCols.length) {
+    const sideEl = h("aside", `sd-sidebar ${sideCols.length > 1 ? "sd-side-two" : ""}`, { "data-sd-tab": "sidebar" });
+    for (const { ci, ids } of sideCols) {
+      const colEl = h("div", "sd-column", { "data-col": ci });
+      for (const id of ids) {
+        const def = BLOCKS[type][id];
+        const block = h("section", `sd-block sd-block-${id}`, { "data-sd-block": id, "data-sd-label": def.label });
+        if (state.arrange) block.append(arrangeChrome(def, id, layout, side, cb));
+        else if (def.title) block.append(blockTitle(def));
+        block.append(h("div", "sd-block-body"));
+        colEl.append(block);
+      }
+      if (state.arrange) {
+        const chrome = h("div", "sd-column-chrome", { text: ci ? "Second sidebar column" : "Sidebar (beside every tab)" });
+        const only = side.columns.length < MAX_SIDEBAR_COLUMNS;
+        if (only || ci) {
+          const b = h("button", "sd-icon-btn", { type: "button", "data-tooltip": only ? "Add a second sidebar column" : "Remove this column (its blocks move to the first)" });
+          b.append(icon(only ? "fa-solid fa-plus" : "fa-solid fa-trash"));
+          b.addEventListener("click", () => {
+            if (only) side.columns.push({ width: 1, blocks: [] });
+            else side.columns[0].blocks.push(...side.columns.pop().blocks);
+            side.width = sidebarWidth(only ? side.width * 1.6 : side.width / 1.6, side.columns.length);
+            cb.onChange?.(layout);
+          });
+          chrome.append(b);
+        }
+        colEl.prepend(chrome);
+        colEl.append(h("div", "sd-drop-end", { text: "Drop a block here to keep it beside every tab" }));
+        bindColumnDrop(colEl, layout, side, ci, cb);
+      }
+      sideEl.append(colEl);
     }
-    if (state.arrange) {
-      colEl.prepend(h("div", "sd-column-chrome", { text: "Sidebar (beside every tab)" }));
-      colEl.append(h("div", "sd-drop-end", { text: "Drop a block here to keep it beside every tab" }));
-      bindColumnDrop(colEl, layout, side, 0, cb);
-    }
-    sideEl.append(colEl);
     const divider = h("div", "sd-divider", { role: "separator", "aria-orientation": "vertical", "data-tooltip": "Drag to change the width", tabindex: "0" });
     bindDivider(divider, body, layout, cb);
     body.style.setProperty("--sd-side-w", `${side.width}px`);
     body.classList.add("sd-has-sidebar");
-    body.replaceChildren(sideEl, divider, main);
+    body.replaceChildren(sideEl, divider, mainEl);
   } else {
     body.classList.remove("sd-has-sidebar");
-    body.replaceChildren(main);
+    body.replaceChildren(mainEl);
   }
   placeActive(state);
   restoreScroll(state);
@@ -346,7 +383,7 @@ export function applyLayout(form, type, state, layoutIn, cb = {}) {
 
 /** Drag the edge between the sidebar and the tabs to change the sidebar's width (saved in the person's layout). */
 function bindDivider(divider, body, layout, cb) {
-  const clamp = (w) => Math.round(Math.min(SIDEBAR_WIDTH.max, Math.max(SIDEBAR_WIDTH.min, w)));
+  const clamp = (w) => sidebarWidth(w, layout.sidebar.columns.length);
   divider.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -631,7 +668,7 @@ export function showTab(state, id) {
   for (const p of root.querySelectorAll(":scope > .sd-body .sd-page")) p.hidden = p.dataset.sdTab !== id;
   placeActive(state);
   restoreScroll(state);
-  for (const t of root.querySelectorAll(":scope > .sd-tabs .sd-tab")) {
+  for (const t of root.querySelectorAll(".sd-tabs .sd-tab")) {
     const on = t.dataset.sdTab === id;
     t.classList.toggle("active", on);
     t.setAttribute("aria-selected", String(on));

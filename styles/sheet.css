@@ -1801,3 +1801,13 @@
 
 /* dnd5e's formula switches (λ) do nothing outside edit mode: hide them there. */
 .sd-classic:not(#sd-x) formula-input[disabled] > button, .sd-classic:not(#sd-x) formula-input > button[disabled] { display: none; }
+
+/* ---------- Passive senses block (any layout) ---------- */
+.sd-classic:not(#sd-x) .sd-senses-list { margin: 0; padding: 0; list-style: none; }
+.sd-classic:not(#sd-x) .sd-senses-list li { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sd-classic:not(#sd-x) .sd-senses-num { display: grid; place-items: center; flex: none; width: 32px; height: 26px; border-right: 1px solid var(--sd-border); font-family: var(--sd-font-title); font-size: calc(15px * var(--sd-title-scale)); font-weight: 600; }
+.sd-classic:not(#sd-x) .sd-senses-lbl { min-width: 0; font-size: calc(11px * var(--sd-scale)); font-weight: 600; text-transform: uppercase; line-height: 1.15; color: var(--sd-text); }
+.sd-classic:not(#sd-x) .sd-senses-extra { margin: 7px 0 0; text-align: center; font-size: calc(12.5px * var(--sd-scale)); color: var(--sd-text); }
+
+/* Foundry's own icons (.svg) are white line art: on a light theme they need a dark tile to show */
+.sd-classic.theme-light:not(#sd-x) :is(.sd-cv-img, .items-section, .items-list, .item-list) img[src$=".svg"] { background: #3a3f46; border-radius: 4px; }

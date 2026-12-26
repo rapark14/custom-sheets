@@ -47,6 +47,11 @@ function usable(item, actor) {
   return true;
 }
 
+/** Extra filters in the D&D Beyond layout: things that make an attack roll, and things with limited uses. */
+const isAttack = (e) => e.item.type === "weapon" || e.activities.some((a) => a.type === "attack");
+const isLimited = (e) => e.activities.some((a) => Number(a.uses?.max) > 0) || Number(e.item.system?.uses?.max) > 0;
+const DDB_CHIPS = { action: "Action", bonus: "Bonus action", reaction: "Reaction", legendary: "Legendary", other: "Other" };
+
 /** One entry per item per cost group. */
 export function gatherActions(actor) {
   const out = [];
@@ -185,7 +190,11 @@ function build(ctx, redraw) {
     return b;
   };
   bar.append(chip("all", "All", shown.length));
-  for (const [g, def] of Object.entries(COMBAT_GROUPS)) if (counts[g]) bar.append(chip(g, def.chip, counts[g]));
+  const attacks = ctx.ddb ? shown.filter(isAttack).length : 0, limited = ctx.ddb ? shown.filter(isLimited).length : 0;
+  if (!ctx.ddb && ["attack", "limited"].includes(view.filter)) view.filter = "all";
+  if (attacks) bar.append(chip("attack", "Attack", attacks));
+  for (const [g, def] of Object.entries(COMBAT_GROUPS)) if (counts[g]) bar.append(chip(g, ctx.ddb ? DDB_CHIPS[g] : def.chip, counts[g]));
+  if (limited) bar.append(chip("limited", "Limited use", limited));
   // Favourites (dnd5e's favorites) as a filter, not a block of its own (round 2).
   const favs = shown.filter((e) => isFavorite(actor, e.item)).length;
   if (favs) { const fb = chip("fav", "Favourites", favs); fb.prepend(icon("fa-solid fa-star")); bar.append(fb); }
@@ -207,8 +216,9 @@ function build(ctx, redraw) {
   }
 
   for (const [g, def] of Object.entries(COMBAT_GROUPS)) {
-    if (view.filter !== "all" && view.filter !== "fav" && view.filter !== g) continue;
-    const rows = shown.filter((e) => e.group === g && (view.filter !== "fav" || isFavorite(actor, e.item)));
+    const across = { fav: (e) => isFavorite(actor, e.item), attack: isAttack, limited: isLimited }[view.filter];
+    if (view.filter !== "all" && !across && view.filter !== g) continue;
+    const rows = shown.filter((e) => e.group === g && (!across || across(e)));
     if (!rows.length) continue;
     const sec = h("section", `sd-cv-group sd-cv-${g}`);
     const head = h("div", "sd-cv-head");
@@ -268,7 +278,7 @@ function row(ctx, entry, redraw) {
   }
   main.append(img, name);
 
-  const cell = (v, cls) => h("span", `sd-cv-val ${cls}`, { text: v || "—", "data-tooltip": v && v.length > 14 ? v : null });
+  const cell = (v, cls) => h("span", `sd-cv-val ${cls}`, { text: v || "—", "data-none": !v, "data-tooltip": v && v.length > 14 ? v : null });
   const tools = h("span", "sd-cv-tools");
   if (descMode === "panel") tools.append(useButton(item, "sd-cv-use"));
   else if (descMode !== "hover") {
