@@ -1,16 +1,16 @@
 /**
  * Custom Sheets — NPC statblock view (design: "Custom Sheets - Design.md": statblock first, toggle to the sheet).
  *
- * The 2024 Monster Manual layout in the sheet's own theme colours, with:
- *   - live HP (editable), AC, Initiative (rolls), speeds; active conditions and effects as removable chips
- *   - the ability table with modifier and save (click to roll a check or a save); skills (click to roll)
- *   - resistances, immunities, senses, languages, CR / XP / PB
- *   - Traits, Actions, Bonus Actions, Reactions, Legendary and Lair Actions from the items. Round 2: a name opens its
- *     details in the side panel, like a character's; labelled buttons roll (Attack and Damage for an attack, Use for a
- *     save or anything else). Uses left ("2 of 3 left") and Recharge (with a Roll recharge button) beside the name.
- *   - Spellcasting: slots and the spells by level (click to cast)
- *   - the portrait; full Saving Throws and Skills lists like a character's (click to roll); Gear (and coins), Habitat
- *     and Treasure lines; the Description (the creature's text) at the bottom
+ * The classic Monster Manual arrangement (29 Dec 2026) in the sheet's own theme colours: two columns, stats and traits on
+ * the left, actions on the right; one column in a narrow window.
+ *   Left:  name and type, Armor Class (and Initiative), Hit Points (live, with Heal / Damage), Speed; the six abilities
+ *          with their modifier (click for a check); Saving Throws and Skills the creature is good at, defences, senses,
+ *          languages, Challenge and Proficiency Bonus; then its traits.
+ *   Right: Actions, Bonus Actions, Reactions, Legendary, Lair and Mythic Actions, Spellcasting.
+ *   Below: every save and skill (closed until opened), gear, habitat, treasure, and the Description.
+ *   - A name opens its details in the side panel, like a character's. Numbers in the text roll (dnd5e's inline rolls);
+ *     an entry whose text has no roll of its own gets one at the end (attack bonus, damage, or Use).
+ *   - Uses left ("2 of 3 left") and Recharge (with a Roll recharge button) beside the name.
  *   - at 0 HP, a Loot button (GM) that posts a card players take items and coins from (loot.js)
  */
 import { postLootCard } from "./loot.js";
@@ -28,7 +28,8 @@ const signed = (n) => (Number(n) >= 0 ? `+${Number(n)}` : `${Number(n)}`);
 const loc = (s) => (s ? game.i18n.localize(s) : "");
 const label = (cfg, k) => { const v = cfg?.[k]; return typeof v === "string" ? loc(v) : loc(v?.label) || k; };
 const crText = (cr) => ({ 0.125: "1/8", 0.25: "1/4", 0.5: "1/2" })[cr] ?? String(cr ?? "—");
-const enrich = (html, actor) => foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { relativeTo: actor, rollData: actor.getRollData(), secrets: actor.isOwner });
+/** doc: the actor, or the item whose text it is (inline attack and damage rolls look for their numbers there). */
+const enrich = (html, doc) => foundry.applications.ux.TextEditor.implementation.enrichHTML(html ?? "", { relativeTo: doc, rollData: doc.getRollData(), secrets: doc.isOwner });
 
 /** One click: attack then damage for an attack; the card for a save; otherwise use the item. */
 async function act(item) {
@@ -72,21 +73,29 @@ function usesNote(item, editable) {
   return wrap;
 }
 
-/** Labelled roll buttons for one entry: Attack and Damage for an attack, Use for a save or anything else usable. */
-function rollButtons(item) {
+const isMulti = (item) => /^multiattack\b/i.test(item.name);
+
+/** Rolls the entry's text doesn't already have, as small boxes: attack bonus and damage, or Use. */
+function rollButtons(item, body) {
+  if (isMulti(item)) return null;   // only says which attacks to make
   const acts = item.system.activities?.contents ?? [];
-  const btn = (text, fn, primary = false) => {
-    const b = h("button", `sd-sb-btn${primary ? " primary" : ""}`, { type: "button", text });
+  const has = (type) => !!body.querySelector(`.roll-link-group[data-type="${type}"]`);
+  const btn = (text, tip, fn) => {
+    const b = h("button", "sd-sb-btn sd-sb-pill", { type: "button", text, "data-tooltip": tip });
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); fn(e); });
     return b;
   };
   const out = h("span", "sd-sb-btns");
   const atk = acts.find((a) => a.type === "attack");
   if (atk) {
-    out.append(btn("Attack", (e) => atk.rollAttack({ event: e }, { configure: false }), true));
-    if (atk.damage?.parts?.length) out.append(btn("Damage", (e) => atk.rollDamage({ event: e }, { configure: false })));
+    if (!has("attack")) out.append(btn(`Attack ${atk.labels?.toHit ?? ""}`.trim(), "Roll the attack", (e) => atk.rollAttack({ event: e }, { configure: false })));
+    if (atk.damage?.parts?.length && !has("damage")) {
+      const dice = (atk.labels?.damage ?? atk.labels?.damages ?? []);
+      const text = Array.isArray(dice) ? dice.map((d) => d.formula).filter(Boolean).join(" + ") : "";
+      out.append(btn(`Damage ${text}`.trim(), "Roll the damage", (e) => atk.rollDamage({ event: e }, { configure: false })));
+    }
   } else if (acts.some((a) => a.activation?.type || ["save", "damage", "heal", "utility"].includes(a.type))) {
-    out.append(btn("Use", (e) => item.use({ event: e }), true));
+    out.append(btn("Use", `Use ${item.name}`, (e) => item.use({ event: e })));
   }
   return out.children.length ? out : null;
 }
@@ -100,13 +109,14 @@ async function entry(actor, item, editable, openDetails) {
   const uses = usesNote(item, editable);
   if (uses) head.append(" ", uses);
   head.append(h("span", "sd-sb-dot", { text: ". " }));
-  const body = h("div", "sd-sb-desc", { html: await enrich(item.system.description?.value, actor) });
+  const body = h("div", "sd-sb-desc", { html: await enrich(item.system.description?.value, item) });
   // Put the name in line with the first paragraph, like the book.
   const first = body.querySelector("p");
   if (first) first.prepend(head); else body.prepend(head);
   p.append(body);
-  const buttons = rollButtons(item);
-  if (buttons) p.append(buttons);
+  const buttons = rollButtons(item, body);
+  // At the end of the text, on the same line.
+  if (buttons) { const last = body.lastElementChild?.matches("p") ? body.lastElementChild : body; last.append(" ", buttons); }
   return p;
 }
 
@@ -128,6 +138,10 @@ function line(labelText, value) {
 export async function renderStatblock(actor, { editable, conditions, openDetails } = {}) {
   const s = actor.system, a = s.attributes, cfg = CONFIG.DND5E;
   const root = h("div", "sd-statblock");
+  const cols = h("div", "sd-sb-cols"), left = h("div", "sd-sb-col"), right = h("div", "sd-sb-col"), more = h("div", "sd-sb-more");
+  cols.append(left, right);
+  root.append(cols, more);
+  const rule = () => h("hr", "sd-sb-rule");
 
   // Name and type line.
   const type = s.details?.type ?? {};
@@ -138,16 +152,17 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
   titles.append(h("h2", "sd-sb-title", { text: actor.name }), h("p", "sd-sb-type", { text: typeText }));
   head.append(titles);
   if (actor.img && !/mystery-man/.test(actor.img)) head.append(h("img", "sd-sb-portrait", { src: actor.img, alt: "" }));
-  root.append(head);
-  if (conditions?.querySelector?.(".sd-wcond-chip")) root.append(conditions);
-  root.append(h("hr", "sd-sb-rule"));
+  left.append(head);
+  if (conditions?.querySelector?.(".sd-wcond-chip")) left.append(conditions);
+  left.append(rule());
 
-  // AC, Initiative, HP, Speed.
+  // Armor Class (and Initiative), Hit Points, Speed.
   const top = h("div", "sd-sb-top");
   const init = a.init?.total ?? a.init?.mod ?? 0;
   const initBtn = h("a", "sd-sb-roll", { text: `${signed(init)} (${10 + Number(init)})`, role: "button", "data-tooltip": "Roll initiative" });
   initBtn.addEventListener("click", (e) => { e.preventDefault(); actor.rollInitiativeDialog?.({ createCombatants: true }) ?? actor.rollInitiative?.(); });
-  top.append(line("AC", String(a.ac?.value ?? "—")), line("Initiative", initBtn));
+  const pair = (...lines) => { const d = h("div", "sd-sb-pair"); d.append(...lines); return d; };
+  top.append(pair(line("Armor Class", String(a.ac?.value ?? "—")), line("Initiative", initBtn)));
   const hp = h("span", "sd-sb-hp");
   if (editable) {
     const inp = h("input", "sd-sb-hpval", { type: "text", inputmode: "numeric", value: String(a.hp?.value ?? 0), "aria-label": "Current hit points" });
@@ -162,7 +177,12 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
     });
     hp.append(inp);
   } else hp.append(document.createTextNode(String(a.hp?.value ?? 0)));
-  hp.append(document.createTextNode(` / ${a.hp?.max ?? 0}${a.hp?.formula ? ` (${a.hp.formula})` : ""}`));
+  hp.append(` / ${a.hp?.max ?? 0} `);
+  if (a.hp?.formula) {
+    const f = h("a", "sd-sb-pill", { text: `(${a.hp.formula})`, role: "button", "data-tooltip": "Roll hit points in chat" });
+    f.addEventListener("click", (e) => { e.preventDefault(); actor.rollNPCHitPoints(); });
+    hp.append(editable ? f : h("span", null, { text: `(${a.hp.formula})` }));
+  }
   if (a.hp?.temp) hp.append(h("span", "sd-sb-temp", { text: ` +${a.hp.temp} temp` }));
   // Heal / damage, like the character sheet's box (temp HP is used up first).
   if (editable) {
@@ -182,30 +202,27 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
     adj.append(heal, amt, dmg);
     hp.append(adj);
   }
-  top.append(line("HP", hp));
+  top.append(line("Hit Points", hp));
   const mv = a.movement ?? {};
   const speeds = ["walk", "burrow", "climb", "fly", "swim"].filter((k) => Number(mv[k]) > 0)
-    .map((k) => `${k === "walk" ? "" : `${loc(cfg.movementTypes?.[k]?.label ?? cfg.movementTypes?.[k]) || k} `}${mv[k]} ${mv.units ?? "ft"}${k === "fly" && mv.hover ? " (hover)" : ""}`.trim());
+    .map((k) => `${k === "walk" ? "" : `${(loc(cfg.movementTypes?.[k]?.label ?? cfg.movementTypes?.[k]) || k).toLowerCase()} `}${mv[k]} ${mv.units ?? "ft"}${k === "fly" && mv.hover ? " (hover)" : ""}`.trim());
   top.append(line("Speed", speeds.join(", ") || "—"));
-  root.append(top);
+  left.append(top, rule());
 
-  // Abilities: score, modifier, save.
+  // Abilities: name, score, modifier.
   const grid = h("div", "sd-sb-abil");
   for (const k of Object.keys(cfg.abilities)) {
     const ab = s.abilities?.[k];
     if (!ab) continue;
-    const save = ab.save?.value ?? ab.save ?? ab.mod;
     const cell = h("div", "sd-sb-ab");
     const name = h("span", "sd-sb-abname", { text: (cfg.abilities[k].abbreviation ?? k).toUpperCase() });
     const score = h("span", "sd-sb-abscore", { text: String(ab.value) });
-    const mod = h("a", "sd-sb-roll", { text: signed(ab.mod), role: "button", "data-tooltip": `${loc(cfg.abilities[k].label)} check` });
+    const mod = h("a", "sd-sb-pill", { text: `(${signed(ab.mod)})`, role: "button", "data-tooltip": `${loc(cfg.abilities[k].label)} check` });
     mod.addEventListener("click", (e) => { e.preventDefault(); actor.rollAbilityCheck({ ability: k }); });
-    const sv = h("a", "sd-sb-roll save", { text: signed(save), role: "button", "data-tooltip": `${loc(cfg.abilities[k].label)} save` });
-    sv.addEventListener("click", (e) => { e.preventDefault(); actor.rollSavingThrow({ ability: k }); });
-    cell.append(name, score, mod, sv);
+    cell.append(name, score, mod);
     grid.append(cell);
   }
-  root.append(grid, h("p", "sd-sb-abkey", { text: "Score · Mod (check) · Save" }));
+  left.append(grid, rule());
 
   // Saving throws and all skills, like a character's sheet (proficient ones marked; click to roll).
   const lists = h("div", "sd-sb-lists");
@@ -232,24 +249,36 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
     allSkills.append(row);
   }
   lists.append(saves, allSkills);
-  root.append(lists);
+  const all = h("details", "sd-sb-notes sd-sb-all");
+  all.append(h("summary", null, { text: "All saving throws and skills" }), lists);
+  more.append(all);
 
-  // Skills, defences, senses, languages, CR.
+  // Saving throws and skills it's good at, defences, senses, languages, CR.
   const lines = h("div", "sd-sb-lines");
+  const goodSaves = Object.keys(cfg.abilities).filter((k) => Number(s.abilities?.[k]?.proficient) > 0);
+  if (goodSaves.length) {
+    const span = h("span");
+    goodSaves.forEach((k, i) => {
+      const ab = s.abilities[k];
+      const b = h("a", "sd-sb-pill", { text: signed(ab.save?.value ?? ab.save ?? ab.mod), role: "button", "data-tooltip": `${loc(cfg.abilities[k].label)} save` });
+      b.addEventListener("click", (e) => { e.preventDefault(); actor.rollSavingThrow({ ability: k }); });
+      span.append(`${i ? ", " : ""}${(cfg.abilities[k].abbreviation ?? k).toUpperCase()} `, b);
+    });
+    lines.append(line("Saving Throws", span));
+  }
   const skills = Object.entries(s.skills ?? {}).filter(([, sk]) => Number(sk.value) > 0)
     .map(([k, sk]) => ({ k, name: label(cfg.skills, k), total: sk.total ?? sk.mod })).sort((x, y) => x.name.localeCompare(y.name));
   if (skills.length) {
     const span = h("span");
     skills.forEach((sk, i) => {
-      const b = h("a", "sd-sb-roll", { text: `${sk.name} ${signed(sk.total)}`, role: "button" });
+      const b = h("a", "sd-sb-pill", { text: signed(sk.total), role: "button", "data-tooltip": `${sk.name} check` });
       b.addEventListener("click", (e) => { e.preventDefault(); actor.rollSkill({ skill: sk.k }); });
-      span.append(b);
-      if (i < skills.length - 1) span.append(", ");
+      span.append(`${i ? ", " : ""}${sk.name} `, b);
     });
     lines.append(line("Skills", span));
   }
   const traitList = (t, c) => [...(s.traits?.[t]?.value ?? [])].map((k) => label(c, k)).concat(s.traits?.[t]?.custom ? [s.traits[t].custom] : []).join(", ");
-  for (const [t, l, c] of [["dv", "Vulnerabilities", cfg.damageTypes], ["dr", "Resistances", cfg.damageTypes], ["di", "Immunities", cfg.damageTypes], ["ci", "Condition immunities", cfg.conditionTypes]]) {
+  for (const [t, l, c] of [["dv", "Damage Vulnerabilities", cfg.damageTypes], ["dr", "Damage Resistances", cfg.damageTypes], ["di", "Damage Immunities", cfg.damageTypes], ["ci", "Condition Immunities", cfg.conditionTypes]]) {
     const v = traitList(t, c);
     if (v) lines.append(line(l, v));
   }
@@ -261,34 +290,43 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
   lines.append(line("Senses", senses.join(", ")));
   const langs = s.traits?.languages?.labels?.languages ?? [];
   lines.append(line("Languages", langs.length ? langs.join(", ") : "None"));
-  lines.append(line("CR", `${crText(s.details?.cr)} (XP ${(s.details?.xp?.value ?? 0).toLocaleString()}; PB ${signed(a.prof ?? 2)})`));
+  lines.append(pair(line("Challenge", `${crText(s.details?.cr)} (${(s.details?.xp?.value ?? 0).toLocaleString()} XP)`), line("Proficiency Bonus", signed(a.prof ?? 2))));
+  left.append(lines);
+  const extra = h("div", "sd-sb-lines");
   const gear = actor.items.filter((i) => ["weapon", "equipment", "consumable", "tool", "loot", "container"].includes(i.type))
     .sort((x, y) => x.name.localeCompare(y.name)).map((i) => (Number(i.system.quantity) > 1 ? `${i.name} (${i.system.quantity})` : i.name));
   const coins = Object.entries(s.currency ?? {}).filter(([, n]) => Number(n) > 0).map(([k, n]) => `${n} ${k}`);
-  if (gear.length || coins.length) lines.append(line("Gear", [...gear, ...coins].join(", ")));
+  if (gear.length || coins.length) extra.append(line("Gear", [...gear, ...coins].join(", ")));
   const habitat = [...(s.details?.habitat?.value ?? [])].map((x) => label(cfg.habitats, x.type ?? x) + (x.subtype ? ` (${x.subtype})` : "")).concat(s.details?.habitat?.custom ? [s.details.habitat.custom] : []);
-  if (habitat.length) lines.append(line("Habitat", habitat.join(", ")));
+  if (habitat.length) extra.append(line("Habitat", habitat.join(", ")));
   const treasure = [...(s.details?.treasure?.value ?? [])].map((x) => label(cfg.treasure, x));
-  if (treasure.length) lines.append(line("Treasure", treasure.join(", ")));
-  root.append(lines.querySelector("*") ? lines : document.createTextNode(""));
+  if (treasure.length) extra.append(line("Treasure", treasure.join(", ")));
+  if (extra.childElementCount) more.prepend(extra);
 
-  // Traits and actions.
+  // Traits on the left (no heading, like the book); actions on the right.
   const items = actor.items.filter((i) => i.type !== "spell" && !["class", "subclass", "background", "race"].includes(i.type)
     && (i.type === "feat" || i.type === "weapon" || i.system.activities?.size));
   for (const [key, title] of SECTIONS) {
-    const list = items.filter((i) => sectionOf(i) === key);
+    // Multiattack first, like the book; the rest in the sheet's own order.
+    const list = items.filter((i) => sectionOf(i) === key).sort((x, y) => (isMulti(y) - isMulti(x)) || ((x.sort || 0) - (y.sort || 0)));
     if (!list.length) continue;
-    root.append(h("h3", "sd-sb-section", { text: title }));
-    if (key === "legendary" && s.resources?.legact?.max) root.append(h("p", "sd-sb-note", { text: `Legendary action uses: ${s.resources.legact.value ?? s.resources.legact.max} of ${s.resources.legact.max}.` }));
-    for (const it of list) root.append(await entry(actor, it, editable, openDetails));
+    const col = key === "trait" ? left : right;
+    col.append(key === "trait" ? rule() : h("h3", "sd-sb-section", { text: title }));
+    if (key === "legendary" && s.resources?.legact?.max) col.append(h("p", "sd-sb-note", { text: `Legendary action uses: ${s.resources.legact.value ?? s.resources.legact.max} of ${s.resources.legact.max}.` }));
+    for (const it of list) col.append(await entry(actor, it, editable, openDetails));
   }
 
   // Spellcasting.
   const spells = actor.items.filter((i) => i.type === "spell").sort((x, y) => (x.system.level - y.system.level) || x.name.localeCompare(y.name));
   if (spells.length) {
-    root.append(h("h3", "sd-sb-section", { text: "Spellcasting" }));
+    // When the creature's own text already lists every spell (2024 monsters), the list moves below, closed.
+    const told = right.textContent.toLowerCase() + left.textContent.toLowerCase();
+    const listed = spells.every((sp) => told.includes(sp.name.toLowerCase()));
+    const box = listed ? h("details", "sd-sb-notes sd-sb-spellbox") : right;
+    if (listed) { box.append(h("summary", null, { text: "Spells: read or cast" })); more.append(box); }
+    else box.append(h("h3", "sd-sb-section", { text: "Spellcasting" }));
     const abl = a.spellcasting;
-    if (abl) root.append(h("p", "sd-sb-note", { text: `${loc(cfg.abilities[abl]?.label)}: spell save DC ${a.spell?.dc ?? s.attributes?.spelldc ?? "—"}, ${signed(a.spell?.attack ?? 0)} to hit.` }));
+    if (abl) box.append(h("p", "sd-sb-note", { text: `${loc(cfg.abilities[abl]?.label)}: spell save DC ${a.spell?.dc ?? s.attributes?.spelldc ?? "—"}, ${signed(a.spell?.attack ?? 0)} to hit.` }));
     const byLevel = new Map();
     for (const sp of spells) { const k = sp.system.level; (byLevel.get(k) ?? byLevel.set(k, []).get(k)).push(sp); }
     for (const [lvl, list] of byLevel) {
@@ -302,9 +340,10 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
         p.append(b);
         if (i < list.length - 1) p.append(", ");
       });
-      root.append(p);
+      box.append(p);
     }
   }
+  if (!right.childElementCount) { right.remove(); cols.classList.add("one"); }
 
   // Elite / signature mark (GM, with Campaign Professions): skinning this creature counts one tier higher.
   if (game.user.isGM && game.modules.get("campaign-professions")?.active) {
@@ -312,7 +351,7 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
     const b = h("button", `sd-sb-elite${on ? " on" : ""}`, { type: "button", "data-tooltip": "Elite, signature or rare beast: skinning it counts one tier higher (Campaign Professions)" });
     b.innerHTML = `<i class="fa-solid ${on ? "fa-star" : "fa-star-half-stroke"}" inert></i> ${on ? "Elite or signature: yes" : "Mark as elite or signature"}`;
     b.addEventListener("click", (e) => { e.preventDefault(); actor.setFlag("campaign-professions", "elite", !on); });
-    root.append(b);
+    more.append(b);
   }
 
   // Loot, once it's down (GM): a card players take its gear and coins from.
@@ -320,14 +359,14 @@ export async function renderStatblock(actor, { editable, conditions, openDetails
     const b = h("button", "sd-sb-loot", { type: "button" });
     b.innerHTML = `<i class="fa-solid fa-sack-dollar" inert></i> Let the party loot ${foundry.utils.escapeHTML(actor.name)}`;
     b.addEventListener("click", (e) => { e.preventDefault(); postLootCard(actor); });
-    root.append(b);
+    more.append(b);
   }
 
   // Description (the creature's text).
   if (s.details?.biography?.value) {
     const d = h("details", "sd-sb-notes", { open: true });
     d.append(h("summary", null, { text: "Description" }), h("div", "sd-sb-desc", { html: await enrich(s.details.biography.value, actor) }));
-    root.append(d);
+    more.append(d);
   }
   return root;
 }
