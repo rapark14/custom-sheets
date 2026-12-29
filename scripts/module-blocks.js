@@ -12,7 +12,7 @@ let ledgerStore = null;   // campaign-ledger/scripts/store.mjs (perk names), loa
 
 export async function loadModuleBlocks() {
   if (!game.modules.get("campaign-ledger")?.active) return;
-  try { ledgerStore = await import("/modules/campaign-ledger/scripts/store.mjs"); } catch (e) { console.warn("custom-sheets | ledger helpers not loaded", e); }
+  try { ledgerStore = await import(new URL(foundry.utils.getRoute("modules/campaign-ledger/scripts/store.mjs"), location.origin).href); } catch (e) { console.warn("custom-sheets | ledger helpers not loaded", e); }
 }
 
 const mod = (id) => (game.modules.get(id)?.active ? game.modules.get(id).api ?? null : null);

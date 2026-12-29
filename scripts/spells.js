@@ -11,11 +11,13 @@
  * Which classes prepare daily comes from the Character Builder when it's active; otherwise any class with a limit.
  */
 const MOD = "custom-sheets";
-let builderPrep = null;   // character-builder/scripts/prepare.mjs, when the builder is active
+let builderPrep = null;   // the Character Builder's API (or, before 0.5.1, its scripts/prepare.mjs), when it's active
 
 export async function loadBuilderPrep() {
-  if (!game.modules.get("character-builder")?.active) return;
-  try { builderPrep = await import("/modules/character-builder/scripts/prepare.mjs"); } catch (e) { console.warn(`${MOD} | builder's preparation helpers not loaded`, e); }
+  const builder = game.modules.get("character-builder");
+  if (!builder?.active) return;
+  if (builder.api?.dailyCasters) { builderPrep = builder.api; return; }
+  try { builderPrep = await import(new URL(foundry.utils.getRoute("modules/character-builder/scripts/prepare.mjs"), location.origin).href); } catch (e) { console.warn(`${MOD} | builder's preparation helpers not loaded`, e); }
 }
 
 const h = (tag, cls, attrs = {}) => {
