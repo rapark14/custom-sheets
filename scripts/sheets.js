@@ -25,6 +25,7 @@ import { applyDescriptionMode, DESC_MODES, DEFAULT_DESC_MODE, rowDocument } from
 import { openDetails, refreshDetails, closeDetails } from "./details-panel.js";
 import { applyBlockOptions, settingsButton } from "./block-options.js";
 import { LayoutLibrary } from "./presets.js";
+import "./flash-rolls.js";
 
 const STYLE_ID = "sd-classic-theme";
 const SKIN_TYPES = ["vehicle", "group", "encounter"];
